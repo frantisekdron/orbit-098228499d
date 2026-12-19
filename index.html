@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PchGFcYgaWfXoBt+Lg1J3gf0+5q47/e9zad3cFfNX0c='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HpZZD4iMfnx8GronQwVlxpG9WeTVpRyEmSW1pWwkQK4='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -624,6 +624,16 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
  #netPlot{min-height:88px}
 }
 
+#fundPeriod button{min-height:33px;padding:5px 15px}
+#fundPeriod .on{background:#264362;color:#ecf7ff}
+#timeline .caption{overflow-wrap:anywhere}
+@media(max-width:680px){
+ #hub .livehead:has(#fundPeriod:not([hidden])){flex-wrap:wrap;gap:12px 4px;padding:14px 0}
+ #fundPeriod{order:4;flex:0 0 100%;width:100%}
+ #fundPeriod button{flex:1;padding:5px 8px;min-height:33px}
+}
+@media(max-width:360px){#hub .livehead #conn{font-size:10px}#heroTitle{font-size:21px}}
+
 </style>
 </head>
 <body>
@@ -647,7 +657,11 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
 <div id="syncAlert" class="notice" hidden></div>
 <section id="hub">
 
- <div class="titleline livehead"><h1 id="heroTitle">Naše portfolio</h1><div id="clockCaption" class="muted hint"></div><div id="conn" class="end flex"></div></div>
+ <div class="titleline livehead"><h1 id="heroTitle">Naše portfolio</h1><div id="clockCaption" class="muted hint"></div>
+  <div id="fundPeriod" role="group" aria-label="Období portfolia" class="group" hidden>
+   <button data-period="first" aria-pressed="false">Po 3 hodinách</button><button data-period="all" aria-pressed="true" class="on">Aktuálně</button>
+  </div>
+  <div id="conn" class="end flex"></div></div>
  <div class="hubgrid">
  <article class="card balance-hero">
    <div class="flex split"><div class="net-caption" id="netTitle">Hodnota po nákladech</div><button class="mini" data-act="portfolioGuide" aria-label="Jak počítáme portfolio"><i data-icon="help"></i></button></div>
@@ -1125,8 +1139,8 @@ function timeTips(el,times,x,content){
  tip.className='tooltip';mark.className='cross'
  tip.hidden=mark.hidden=true
  el.append(mark,tip)
- el.onpointermove=el.onpointerdown=e=>{
-  const px=e.clientX-el.getBoundingClientRect().left
+ function showAt(px){
+  el.hoverPx=px
   let i=0
   for(let j=1;j<times.length;j++)if(Math.abs(x(j)-px)<Math.abs(x(i)-px))i=j
   const cx=x(i)
@@ -1134,7 +1148,16 @@ function timeTips(el,times,x,content){
   tip.style.left=Math.max(0,Math.min(el.clientWidth-tip.offsetWidth,cx+tip.offsetWidth+15>el.clientWidth?cx-tip.offsetWidth-12:cx+12))+'px'
   mark.style.left=cx+'px'
  }
- el.onpointerleave=el.onpointercancel=()=>{tip.hidden=mark.hidden=true}
+ if(Number.isFinite(el.hoverPx))showAt(Math.min(el.clientWidth,el.hoverPx))
+ const hide=()=>{delete el.hoverPx;tip.hidden=mark.hidden=true}
+ el.onpointermove=el.onpointerdown=e=>{
+  clearTimeout(el.tipTimer)
+  showAt(e.clientX-el.getBoundingClientRect().left)
+ }
+ el.onpointerleave=el.onpointercancel=e=>{
+  if(e.pointerType==='touch')el.tipTimer=setTimeout(()=>{delete el.hoverPx;for(const e of el.querySelectorAll('.tooltip,.cross'))e.hidden=true},2900)
+  else hide()
+ }
 }
 function showMarket(){
  const a=byCoin(k=>samples(k)),q=quotes[asset],ok=fresh(asset)
@@ -1215,7 +1238,7 @@ function showGoal(){
 }
 function stageUI(){
  const first=latestState.checkpoint
- const tag=snapshot.done?'Uzavřeno v '+localClock(snapshot.end):'Měření do '+localClock(snapshot.end)
+ const tag=snapshot.end===midnight?(snapshot.done?'Uzavřeno o půlnoci':'Měření do půlnoci'):(snapshot.done?'Uzavřeno v ':'Měření do ')+localClock(snapshot.end)
  html('stages','<div class="flex split wraprow">'+(first?'<div class="group"><button data-stage="first" class="'+(checkpointMode?'on':'')+'" aria-pressed="'+checkpointMode+'">První 3 hodiny</button><button data-stage="all" class="'+(!checkpointMode?'on':'')+'" aria-pressed="'+(!checkpointMode)+'">Do půlnoci</button></div>':'<b class="sky">První 3 hodiny</b>')+'<span class="caption">'+tag+'</span></div>')
 }
 function showReplay(){
@@ -1273,7 +1296,7 @@ let batch=null,detailMode=false,batchRequest=false,batchCheck=0,displaySec=60,st
 const extraAPI='https://api.github.com/repos/frantisekdron/orbit-098228499d/contents/metrics.bin?ref=intervals'
 const extraRaw='https://raw.githubusercontent.com/frantisekdron/orbit-098228499d/intervals/metrics.bin'
 const addUp=(arr,field)=>arr.reduce((v,r)=>v+r[field],0)
-const money4=x=>n(x,4)+' $'
+const money4=x=>n(x,4)+'\u00a0$'
 function batchPoll(){
  if(document.hidden||batch?.done||batchRequest||!snapshot)return
  const ms=Date.now(),expected=Math.floor((ms-33000)/300000)*300000
@@ -1292,7 +1315,11 @@ async function pullBatch(){
   if(!batch||b.stamp>batch.stamp||b.done)batch=b
   staleBatch=false
  }catch{
-  staleBatch=true
+  try{
+   const fallback=latestState?.backupIntervals||(await decryptFile('start.bin')).backupIntervals
+   if(fallback?.sums?.length===9&&fallback.from===1797682560000&&fallback.to===firstFinish&&(!batch||fallback.stamp>batch.stamp))batch=fallback
+  }catch{}
+  staleBatch=!batch?.done
  }finally{batchRequest=false;batchCheck=Date.now();drawBatch()}
 }
 function changeDetail(flag){
@@ -1638,6 +1665,7 @@ function switchStream(next){
   b.setAttribute('aria-pressed',String(b.dataset.stream===next));b.classList.toggle('on',b.dataset.stream===next)
  }
  if(next!=='money'&&replaying)endShow()
+ renderSpace()
 }
 function movementTitle(e){
  return (e.side==='buy'?'Nákup ':'Prodej ')+e.k+' · '+money(e.amount)
@@ -1692,9 +1720,19 @@ function paintPortfolio(){
  if(!moneyScene||view!=='hub')return
  const b=portfolio(),today=snapshot.end===midnight,t=Date.now()
  const names=b.positions.map(p=>p.k).join(' + ')
+ $('fundPeriod').hidden=!latestState.checkpoint
+ $('clockCaption').hidden=!!latestState.checkpoint
+ for(const p of $('fundPeriod').querySelectorAll('button')){
+  const active=(p.dataset.period==='first')===checkpointMode
+  p.classList.toggle('on',active);p.setAttribute('aria-pressed',String(active))
+  if(p.dataset.period==='all'){
+   const label=latestState.done?'O půlnoci':'Aktuálně'
+   if(p.textContent!==label)p.textContent=label
+  }
+ }
  set('heroTitle','Naše portfolio')
  set('clockCaption',snapshot.done?(today?'Závěr dne · 19. 12.':'Po prvních 3 hodinách'):'19. 12. · '+stageName(snapshot))
- set('netTitle',snapshot.done?'Konečná hodnota po nákladech':'Hodnota po nákladech')
+ set('netTitle',snapshot.done?(today?'Konečná hodnota po nákladech':'Po 3 hodinách včetně nákladů'):'Hodnota po nákladech')
  set('since',snapshot.done?(today?'19. 12. · půlnoc':'19. 12. · 15:42'):'od 12:42')
  set('oneAmount',n(b.value))
  set('oneNet',signed(b.net,fmtUSD));$('oneNet').className='badge '+color(b.net)
@@ -1704,9 +1742,10 @@ function paintPortfolio(){
  set('endsAt',today?'24:00:00':'15:42:11')
  set('elapsed',snapshot.done?'Délka měření':t>snapshot.end?'Počítám výsledek':today?'Do půlnoci':'Do vyhodnocení 3 hodin')
  set('timer',snapshot.done?dur(Math.round((snapshot.end-snapshot.start)/1000)):dur(Math.max(0,Math.ceil((snapshot.end-t)/1000))))
- $('track').style.width=Math.max(0,Math.min(100,100*(t-snapshot.start)/(snapshot.end-snapshot.start)))+'%'
+ $('track').style.width=(snapshot.done?100:Math.max(0,Math.min(100,100*(t-snapshot.start)/(snapshot.end-snapshot.start))))+'%'
  set('statusLabel',snapshot.done?'Záznam do '+(today?'24:00':'15:42'):'Kontrola '+dateCz(snapshot.barEnd)+' · '+snapshot.requested.length+'/'+expectedCount(snapshot))
- set('shortSummary',b.value<target?'Do cíle chybí '+money(target-b.value)+' · start 500 $':'Cíl dosažen · start 500 $')
+ set('shortSummary',b.value<target?(snapshot.done?'Chybělo ':'Do cíle chybí ')+money(target-b.value)+' · start 500 $':'Cíl dosažen · start 500 $')
+ if(checkpointMode)set('shortSummary','Zobrazit '+(latestState.done?'konečný':'aktuální')+' stav za celý den')
  set('fundCash',money(b.cash));set('fundPosition',money(b.invested))
  set('fundSymbols',names||'Krypto')
  set('fundPrice',signed(b.gross,money4));$('fundPrice').className=color(b.gross)
@@ -1716,12 +1755,12 @@ function paintPortfolio(){
  if(!lastBook&&last)lastActivity=movementEvent(last)
  if(lastBook&&b.signature!==lastBook.signature&&last){
   lastActivity=movementEvent(last)
-  if(!replaying)moneyScene.run(lastActivity)
+  if(!replaying)for(const e of b.events.filter(e=>!lastBook.keys.has(e.key)))moneyScene.run(movementEvent(e))
  }else if(lastBook&&b.signature===lastBook.signature&&Math.abs(b.value-lastBook.value)>=.00005&&held&&!snapshot.done&&!lastBook.done&&b.positions.every(p=>fresh(p.k))&&lastBook.fresh){
   lastActivity={ms:Date.now(),kind:'change',amount:b.value-lastBook.value,k:names}
   if(!replaying)moneyScene.run(lastActivity)
  }
- lastBook={signature:b.signature,value:b.value,fresh:b.positions.every(p=>fresh(p.k)),done:snapshot.done}
+ lastBook={signature:b.signature,keys:new Set(b.events.map(e=>e.key)),value:b.value,fresh:b.positions.every(p=>fresh(p.k)),done:snapshot.done}
  moneyScene.update(b)
  if(!replaying)moveTicker(lastActivity)
  $('playMoney').disabled=!b.events.length
@@ -1752,7 +1791,8 @@ function portfolioHelp(which){
  if(which==='cashFlowInfo'){
   modal('Jak číst tok peněz','<p>Modrá větev patří hotovosti, fialová otevřeným pozicím. Při nákupu putuje světelná stopa z hotovosti do krypta. Při prodeji se vrací zpět. Oranžová míří k nákladům. Číslo nákladů zahrnuje i odhad budoucího prodeje.</p><p>Zelený impulz míří dovnitř při růstu hodnoty pozice. Růžový míří ven při poklesu. U živých změn porovnáváme dvě po sobě jdoucí přecenění zhruba po sekundě. Pohyb ceny ovlivňuje hodnotu účtu i bez prodeje.</p><p>Rotace bodů a kruhů je orientační grafika. Šířka cest nevyjadřuje částku. Tlačítko Přehrát pohyby zopakuje nejvýše čtyři poslední skupiny obchodů a pět posledních změn mezi minutovými snímky. Částky nad animací se dál vztahují k přehledu.</p><p>V záložce Data z trhu představují body příchozí zprávy z Coinbase. Samotné zprávy stav účtu nemění.</p>');return
  }
- modal('Rozpis portfolia',(info[which]?'<p>'+info[which]+'</p>':'')+kv('Počáteční hotovost',money(500))+kv('Pohyb cen včetně spreadu',signed(b.gross,money4),color(b.gross))+kv('Dosavadní poplatky a skluz',signed(-b.paid||0,money4))+kv('Odhad prodeje · náklady',signed(-(b.cost-b.paid)||0,money4))+'<div class="rule"></div>'+kv('Čistá změna',signed(b.net,money4),color(b.net))+kv('Hodnota po nákladech',money(b.value))+'<h3>Kde jsou prostředky</h3>'+kv('Hotovost',money(b.cash))+b.positions.map(p=>kv(n(p.qty,8)+' '+p.k,money(p.v))).join('')+'<div class="rule"></div>'+kv('Uzavřené obchody',signed(b.realized,money4))+kv('Otevřené pozice · změna',signed(b.unrealized,money4))+'<p>Částky jsou virtuální. Náklady už jsou započítané v celkové hodnotě. Zaokrouhlení jednotlivých částek může vytvořit centový rozdíl.</p>')
+ const elapsed=((snapshot.done?snapshot.end:Math.max(snapshot.stamp,Math.min(snapshot.end,Date.now())))-snapshot.start)/3600000
+ modal('Rozpis portfolia',(info[which]?'<p>'+info[which]+'</p>':'')+kv('Počáteční hotovost',money(500))+kv('Pohyb cen včetně spreadu',signed(b.gross,money4),color(b.gross))+kv('Dosavadní poplatky a skluz',signed(-b.paid||0,money4))+kv('Odhad prodeje · náklady',signed(-(b.cost-b.paid)||0,money4))+'<div class="rule"></div>'+kv('Čistá změna',signed(b.net,money4),color(b.net))+kv('Hodnota po nákladech',money(b.value))+kv('Průměr na hodinu',elapsed>0?signed(b.net/elapsed,money4):'—',color(b.net))+'<p class="caption">Změna od 12:42:11 dělená délkou měření včetně čekání. Další vývoj z ní nelze předpovědět.</p><h3>Kde jsou prostředky</h3>'+kv('Hotovost',money(b.cash))+b.positions.map(p=>kv(n(p.qty,8)+' '+p.k,money(p.v))).join('')+'<div class="rule"></div>'+kv('Uzavřené obchody',signed(b.realized,money4))+kv('Otevřené pozice · změna',signed(b.unrealized,money4))+'<p>Částky jsou virtuální. Náklady už jsou započítané v celkové hodnotě. Zaokrouhlení jednotlivých částek může vytvořit centový rozdíl.</p>')
 }
 
 let snapshot,secret,scene,method='breakout',view='hub',freshTry=0,displaySig='',compareSig='',logSig='',pulling=false,points=[]
@@ -1833,7 +1873,7 @@ async function sync(initial=false){
   }
   lagHint=''
  }catch(e){
-  if(initial){latestState=snapshot=await decryptFile('start.bin');lagHint='Přenos rozhodnutí se připojuje. ' }
+  if(initial){latestState=snapshot=await decryptFile('start.bin');lagHint=snapshot.done&&snapshot.end===midnight?'':'Přenos rozhodnutí se připojuje. ' }
   else lagHint='Nová rozhodnutí se nepodařilo načíst. '
  }finally{pulling=false;freshTry=Date.now()}
 }
@@ -1860,6 +1900,7 @@ function renderSpace(){
  while(pulses.length&&pulses[0].at<t-60000)pulses.shift()
  const all=coins.every(fresh),state=all?'Živé ceny':coins.some(fresh)?'Část cen chybí':'Připojuji ceny'
  html('conn','<span class="dot '+(all?'up':'amber')+'"></span>'+state+'<span class="mono">'+dateCz(now(),false,true)+'</span>')
+ if(snapshot.done&&mode3==='money')html('conn','<span class="dot sky"></span>'+(isFirst(snapshot)?'Stav v 15:42':'Stav o půlnoci'))
  const sum=byCoin(()=>0)
  for(const p of pulses)sum[p.k]++
  const span=Math.min(60,Math.max(1,now()-feedStarted))
@@ -1944,13 +1985,23 @@ function explain(which){
  '<p>Načítáme pouze skutečná data z trhu. Pro počáteční hodnoty ukazatelů slouží 336 již uzavřených svíček po pěti minutách. Do výsledku vstupují pouze rozhodnutí po startu měření. Bot nevyužívá sociální sítě ani pohyby cizích peněženek. Rozhodnutí přicházejí po pětiminutových uzávěrkách, poslední signál může vzniknout v 23:55. Ochranný prodej reaguje na obdržené nabídky, pokud jsou čerstvé. Přenos neobsahuje každý obchod na burze. Stop ani zisk nejsou zaručené.</p>'+
  '<p><a target="_blank" rel="noopener noreferrer" href="https://docs.cdp.coinbase.com/exchange/websocket-feed/overview">Zdroj cen</a> · <a target="_blank" rel="noopener noreferrer" href="https://exchange.coinbase.com/fees">Model poplatků</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.cnb.cz/cs/dohled-financni-trh/ochrana-spotrebitele/12-veci-ktere-byste-meli-vedet-o-kryptoaktivech/index.html">Rizika podle ČNB</a></p>')
 }
+function setPeriod(wantFirst){
+ if(wantFirst&&!latestState?.checkpoint)return
+ if(replaying)endShow()
+ checkpointMode=wantFirst
+ snapshot=wantFirst?latestState.checkpoint:latestState
+ compareSig=logSig=netSignature=checkSig=''
+ replayCursor=null;lastBook=null;lastActivity=null
+ moneyScene?.clear()
+ updateRemote()
+}
 function go(p){
  view=p
  for(const x of ['hub','market','goal','compare'])$(x).hidden=x!==p
  document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.go===p);if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
  $('warn').hidden=true
  window.scrollTo(0,0)
- if(p!=='compare'&&checkpointMode){checkpointMode=false;snapshot=latestState;updateRemote()}
+ if(!['hub','compare'].includes(p)&&checkpointMode)setPeriod(false)
  if(p==='compare')changeDetail(false)
  paintHub()
 }
@@ -1970,7 +2021,7 @@ document.addEventListener('click',e=>{
  if(d.market||d.coin){asset=d.market||d.coin;scene.select(asset);return go('market')}
  if(d.strat){method=d.strat;updateRemote();showChecks();$('pick').scrollIntoView({block:'center'});return}
  if(d.range){range=Number(d.range);showMarket();return}
- if(d.stage){checkpointMode=d.stage==='first';snapshot=checkpointMode?latestState.checkpoint:latestState;compareSig='';replayCursor=null;updateRemote();paintHub();return}
+ if(d.stage||d.period){setPeriod((d.stage||d.period)==='first');paintHub();return}
  if(d.act==='help'||d.act==='flow'||d.act==='rule')return explain(d.act)
  if(d.act==='cancel'){$('modal').close();return}
  if(d.act==='endReplay'){replayCursor=null;moveReplay();return}
