@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HpZZD4iMfnx8GronQwVlxpG9WeTVpRyEmSW1pWwkQK4='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M+sYK+LjMqyZMSWOO2JSaFSHtItwiiSsTXg8AMiayaw='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -634,6 +634,37 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
 }
 @media(max-width:360px){#hub .livehead #conn{font-size:10px}#heroTitle{font-size:21px}}
 
+#reviewButton{margin-top:11px;align-self:flex-start;display:inline-flex;font-size:13px;font-weight:550;gap:7px;min-height:27px}
+#reviewButton svg{width:15px;height:15px}
+#reviewButton + #netPlot{margin-top:9px}
+#riskPanel{margin-top:var(--g);padding:19px 24px;display:flex;align-items:center;gap:26px}
+#riskPanel h2{color:#eaf4ff;font-size:17px}
+.riskInfo{flex:1}
+#reviewNote{margin:8px 0 0}
+#riskTriplet{flex:1.07;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+.riskBox{padding:10px 14px;display:grid;gap:9px;border-radius:12px;border:1px solid #293d59;background:#0d192c;font-weight:500;min-width:0;font-size:14px;text-align:left}
+.riskBox b{font-size:13px}.riskBox small{font-size:12px}
+.riskBox .flex{gap:4px;flex-wrap:wrap}
+.riskBox:hover{border-color:var(--sky)}
+.riskBox strong{font-size:14px;color:#cadbf0;overflow-wrap:anywhere}
+#riskPanel .iris,#modalBox .iris{color:#c3abff}
+#riskPanel .sky{color:#7fdcff}
+#riskPanel .amber{color:#ffcb81}
+@media(max-width:980px){
+ #riskPanel{flex-direction:column;align-items:stretch;gap:12px;padding:17px}
+ #riskPanel:has(#riskTriplet[hidden]){gap:0}
+}
+@media(max-width:550px){
+ #riskPanel h2{font-size:15px}#riskPanel .link{font-size:12px}
+ #riskPanel{padding:14px}
+ #riskTriplet{gap:6px}
+ .riskBox{padding:10px;gap:7px}.riskBox strong{font-size:12px}
+ .riskBox .flex{flex-direction:column;align-items:flex-start}
+ .riskBox small{font-size:11px}
+ #reviewButton{margin-top:7px;font-size:12px}
+ #reviewButton + #netPlot{margin-top:4px}
+}
+
 </style>
 </head>
 <body>
@@ -667,6 +698,7 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
    <div class="flex split"><div class="net-caption" id="netTitle">Hodnota po nákladech</div><button class="mini" data-act="portfolioGuide" aria-label="Jak počítáme portfolio"><i data-icon="help"></i></button></div>
    <div class="worth"><span id="oneAmount">—</span><span class="units">USD</span></div>
    <div class="worthLine"><span class="badge" id="oneNet"></span><span id="onePercent"></span><span class="muted" id="since">od 12:42</span></div>
+   <button id="reviewButton" class="link" data-act="review"><i data-icon="pulse"></i><span id="reviewBadge"></span><i data-icon="arrow"></i></button>
    <div id="netPlot" role="img" aria-label="Hodnota celého portfolia od začátku měření"></div>
    <div class="flex split balancebarTitle"><span>Rozložení účtu</span><button class="link" data-act="breakdown">Rozpis <i data-icon="arrow"></i></button></div>
    <div class="balancebar"><span id="investedBar"></span></div>
@@ -711,6 +743,10 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
  </div></div></article>
  </div>
  <div id="story" class="card"></div>
+ <article id="riskPanel" class="card">
+  <div class="riskInfo"><div class="flex split wraprow"><h2 id="reviewHeading"></h2><button data-act="review" class="link">Podrobnosti <i data-icon="arrow"></i></button></div><p class="boxnote" id="reviewNote"></p></div>
+  <div id="riskTriplet" hidden></div>
+ </article>
  <div class="moreLinks">
  <button class="card historylink" data-pane="intervals">
   <i data-icon="pulse"></i><span><b id="intervalTitle">Rychlý test</b><small id="intervalHint">Porovnání nákupů na 1, 5 a 15 minut.</small></span><i data-icon="right"></i>
@@ -1289,7 +1325,9 @@ function showChecks(){
  checkSig=stamp
  const w=snapshot.sims[method].w
  const msg=snapshot.done?'Test už skončil.':w.pos?'Strategie už má otevřenou pozici v '+w.pos.sym+'. Další nákup teď neprovede.':w.until>now()?'Po prodeji čeká do '+dateCz(w.until)+'.':'Pro nákup je nutné splnit všechny podmínky na jednom trhu i kontrolu cen a rizika.'
- html('checks','<article class="card"><div class="flex split wraprow"><h2>Co bot zkontroloval</h2><span class="muted">'+signalName(method)+' · '+dateCz(snapshot.barEnd)+'</span></div><p class="boxnote">'+msg+' Čísla vedle sebe ukazují měřenou hodnotu a hranici.</p><div class="checkGrid">'+coins.map(checkList).join('')+'</div></article>')
+ const r=riskRows().at(-1)
+ const guard=r?'<p class="boxnote">Rozpočet na nový signál · '+coins.map(k=>k+' '+n(100*r.markets[k].factor,0)+' %').join(' · ')+' <button class="link" data-act="review">Proč?</button></p>':''
+ html('checks','<article class="card"><div class="flex split wraprow"><h2>Co bot zkontroloval</h2><span class="muted">'+signalName(method)+' · '+dateCz(snapshot.barEnd)+'</span></div><p class="boxnote">'+msg+' Čísla vedle sebe ukazují měřenou hodnotu a hranici.</p>'+guard+'<div class="checkGrid">'+coins.map(checkList).join('')+'</div></article>')
 }
 
 let batch=null,detailMode=false,batchRequest=false,batchCheck=0,displaySec=60,staleBatch=false
@@ -1592,6 +1630,68 @@ function createFund(canvas){
  }
 }
 
+/* Personal paper account. Limits are computed by the Mac only on completed candles. */
+const firstReview=1797685200000,reviewStep=1800000
+const sizing={full:'Plná velikost',half:'Polovina',wait:'Pauza',late:'Čeká na data'}
+const tone={full:'sky',half:'iris',wait:'amber',late:'amber'}
+function riskRows(){return snapshot.risk?.reviews||[]}
+function riskReason(x,r){
+ if(!x||x.level==='late')return 'Chybí včasné potvrzení dat. Nákupy čekají a platí poslední ochrana.'
+ const cost=(1+rules.fee)*(1+rules.slip)/((1-rules.fee)*(1-rules.slip))-1
+ if(x.level==='wait'&&x.change<=-cost)return 'Pokles dosáhl nejméně hranice obousměrných nákladů.'
+ const p=x.change>0?'Růst':x.change<0?'Pokles':'Beze změny'
+ const rel=x.c>x.v?'nad':x.c<x.v?'pod':'na úrovni'
+ return p+' za 30 minut, závěr '+rel+' VWAP. '+(r.rising===0?'Žádná ze tří měn nerostla.':'Počet rostoucích měn ze tří je '+r.rising+'.')
+}
+function riskDecision(r){
+ if(!r)return ''
+ const u=r.tightened.length
+ return (u?'Zpřísněná ochrana u '+u+' ze čtyř částí portfolia.':'Dosavadní ochranné ceny zůstaly v platnosti.')+
+ ' O nákupu rozhodne až vstupní signál.'
+}
+function currentReviewLabel(){
+ const recent=riskRows().at(-1)
+ const next=recent?recent.end*1000+reviewStep:firstReview
+ if(snapshot.done)return 'Přepočty rizika · '+riskRows().length
+ if(next>=midnight)return 'Poslední kontrola ve 23:30'
+ if(Date.now()>=next)return 'Čekám na přepočet v '+dateCz(next/1000)
+ return 'Další přepočet v '+dateCz(next/1000)
+}
+function showReview(){
+ const rows=riskRows(),r=rows.at(-1),title=currentReviewLabel()
+ set('reviewBadge',title)
+ set('reviewHeading',r?'Strategie v '+dateCz(r.end):'Strategie po 30 minutách')
+ set('reviewNote',r?riskDecision(r):'Od 14:00 upravujeme velikost nových nákupů a ochranu pozic v celou a v půl. Dosavadní obchody zůstávají beze změny.')
+ $('riskTriplet').hidden=!r
+ if(!r)return
+ const content=coins.map(k=>{
+  const x=r.markets[k]
+  return '<button data-act="review" class="riskBox"><span class="flex split"><b>'+k+'</b><small class="'+color(x.change)+'">'+(x.change===null?'—':pct(x.change))+'</small></span><strong class="'+tone[x.level]+'">'+sizing[x.level]+'</strong></button>'
+ }).join('')
+ html('riskTriplet',content)
+}
+function reviewModal(){
+ const rows=riskRows(),r=rows.at(-1)
+ let body='<p><b>'+currentReviewLabel()+'.</b> Přepočet určuje nejvyšší velikost dalšího nákupu v každé měně. Změna nastavení sama nic nekupuje. Ochranná cena otevřené pozice se může pouze zvýšit.</p>'
+ if(r){
+  body+='<h3>Stav v '+dateCz(r.end)+' · potvrzeno '+localClock(r.at)+'</h3>'
+  for(const k of coins){
+   const x=r.markets[k]
+   body+=kv(k+' · změna za 30 minut',x.change===null?'Bez dat':pct(x.change),color(x.change))+kv('Nový nákup',sizing[x.level],tone[x.level])
+   if(x.stop!==null)body+=kv('Ochrana pod vstupem',n(x.stop*100,0)+' %')+kv('Závěr a VWAP',money(x.c)+' / '+money(x.v))
+   body+='<p>'+riskReason(x,r)+'</p>'
+   for(const a of r.tightened.filter(a=>a.sym===k))body+=kv(signalName(a.id)+' · stop',money(a.previous)+' → '+money(a.next))
+  }
+ }
+ body+='<h3>Jak se mění riziko</h3><p>V celou a v půl vyčkáme na dokončené svíčky. Sledujeme změnu za 30 minut, čtyřhodinový průměr vážený objemem (VWAP) a kolik měn roste. První kontrola je ve 14:00 a poslední ve 23:30 pražského času. Denní hranice ztráty zůstává 1 % na díl.</p>'+
+ '<p><b class="sky">Plná velikost.</b> Měna roste, uzavřela nad průměrem a rostou aspoň dvě měny. Ponecháme původní částku podle dostupného rizika, při startu kolem 6,84 USD na jeden díl. Ochranná cena je 8 % pod vstupem.</p>'+
+ '<p><b class="iris">Polovina.</b> Při smíšeném vývoji snížíme nový nákup na polovinu. Ochranu nastavíme 6 % pod vstupem.</p>'+
+ '<p><b class="amber">Pauza.</b> Měna klesá pod průměrem nebo poklesla nejméně o 1,309 %. Nový nákup vynecháme a u otevřené pozice zpřísníme ochranu na 4 % pod vstupem. Při zpoždění dat o více než minutu přerušíme nové nákupy a ponecháme ochranu.</p>'+
+ '<p>Přísnější dřívější stop má přednost. Stop se vyhodnotí až při další platné nabídce. Skutečná ztráta může být vyšší. Pravidla jsou předem pevná, bez trénování AI a zpětných změn obchodů.</p>'
+ if(r)body+='<h3>Záznam přepočtů</h3>'+rows.slice().reverse().map(v=>eventLine(v.end,coins.map(k=>k+' '+n(v.markets[k].factor*100,0)+' %').join(' · '),'Podíl původní částky. Potvrzeno v '+localClock(v.at)+'. '+(v.tightened.length?'Zpřísnění u '+v.tightened.length+' částí.':'Stop beze změny.'))).join('')
+ modal('Půlhodinová strategie',body)
+}
+
 /* One equal-weight reporting view of the four original, unmodified paper ledgers. */
 let moneyScene,mode3='money',lastBook=null,netSignature='',lastActivity=null,replaying=false,playFrom=0,playStep=-1,bookSteps=[]
 function portfolio(){
@@ -1718,6 +1818,7 @@ function playBack(){
 }
 function paintPortfolio(){
  if(!moneyScene||view!=='hub')return
+ showReview()
  const b=portfolio(),today=snapshot.end===midnight,t=Date.now()
  const names=b.positions.map(p=>p.k).join(' + ')
  $('fundPeriod').hidden=!latestState.checkpoint
@@ -1774,7 +1875,7 @@ function paintPortfolio(){
   logSig=snapshot.stamp
   const activity=b.events.slice().reverse().slice(0,5).map(e=>eventLine(e.t,movementTitle(e),e.methods.map(signalName).join(' + ')+' · náklady '+money4(e.fee+e.slip))).join('')
   html('timeline',activity+eventLine(snapshot.start/1000,'Začátek · 500 USD','Čtyři stejné díly po 125 USD. Rychlý test je mimo portfolio.'))
-  html('guardrails',kv('Použití páky','Žádná')+kv('Plánované riziko na vstup','0,5 % dílu')+kv('Stop od vstupu','−8 %')+kv('Limit za den','1 % dílu')+'<p class="caption sub">Skok ceny nebo výpadek může způsobit větší ztrátu. '+stampLabel()+'.</p>')
+  html('guardrails',kv('Použití páky','Žádná')+kv('Plánované riziko na vstup','až 0,5 % dílu')+kv('Základní stop od vstupu',riskRows().length?'4 až 8 %':'8 %')+kv('Limit za den','1 % dílu')+'<p class="caption sub">Skok ceny nebo výpadek může způsobit větší ztrátu. '+stampLabel()+'.</p>')
  }
 }
 function portfolioHelp(which){
@@ -1940,10 +2041,11 @@ function comparePage(){
   plotStudy();showReplay();evidence()
   const list=snapshot.requested.slice().reverse()
   html('decisionLog',list.map(b=>{
+   const skipped=methods.flatMap(id=>snapshot.sims[id].events.filter(e=>e.code==='risk'&&e.t>=b.end&&e.t<b.end+61).map(e=>e.sym))
    const buys=methods.filter(id=>snapshot.sims[id].w.trades.some(r=>r.side==='buy'&&r.signal?.t===b.end))
    const eligible=methods.filter(id=>b.passed[id]?.length)
    const explain=buys.length?'Nákup · '+buys.map(id=>signalName(id)+' ('+snapshot.sims[id].w.trades.find(r=>r.side==='buy'&&r.signal?.t===b.end).sym+')').join(' a '):eligible.length?'Signál bez nového nákupu · '+eligible.map(signalName).join(', '):'Bez nového signálu'
-   return eventLine(b.end,explain,'Ověřeno v '+localClock(b.at))
+   return eventLine(b.end,explain,'Ověřeno v '+localClock(b.at)+(skipped.length?' · Půlhodinová pauza pro '+[...new Set(skipped)].join(', '):''))
   }).join('')||'<p>Čekám na první uzavřenou svíčku.</p>')
  }
  set('compareTop',lead.net>0?'Nejvýše je '+signalName(lead.id)+' s výsledkem '+signed(lead.net)+'.':snapshot.done?'Žádná ze čtyř strategií nepřekonala hotovost.':'Žádná ze čtyř strategií zatím nepřekonala hotovost.' )
@@ -1980,7 +2082,7 @@ function explain(which){
  '<p>VWAP je průměrná cena vážená objemem za 4 hodiny. EMA dává větší váhu novějším cenám. Porovnáváme 9 a 21 svíček. RSI zde porovnává růsty a poklesy za 14 svíček. Jedna svíčka pokrývá pět minut.</p>'+
  '<h3>Proč může být účet v minusu hned po nákupu</h3><p>Nakupujeme za cenu prodávajícího a při výpočtu hodnoty pozice už počítáme s prodejem za cenu kupujícího. V každém směru navíc započítáme 0,60 % poplatku a 0,05 % horší cenu. Skutečné sazby se mohou lišit. Představ si stejný nákup a okamžitý prodej. I při téměř stejné ceně ztratíš zhruba 1,3 % z částky použité na nákup.</p>'+
  '<h3>Ochrana účtu</h3><p>Každá ze čtyř strategií drží nejvýše jednu pozici. Při souběhu vítězí největší objem oproti obvyklému. Při startu jednoho dílu se 125 USD vychází nákup přibližně na 6,84 USD. Pokles o 8 % by při hladkém prodeji znamenal ztrátu asi 0,63 USD na daném dílu včetně nákladů. Skok ceny nebo výpadek může způsobit větší ztrátu.</p>'+
- '<p>Po růstu o 3 % sleduje stop dosažené maximum ze vzdálenosti 1,5 %. Po prodeji bot hodinu čeká. Hranice denní ztráty je 1 % účtu. Bez čerstvých cen nové nákupy stojí.</p>'+
+ '<p>Po růstu o 3 % sleduje stop dosažené maximum ze vzdálenosti 1,5 %. Po prodeji bot hodinu čeká. Hranice denní ztráty je 1 % účtu. Bez čerstvých cen nové nákupy stojí. Od 14:00 v celou a v půl upravujeme podle trhu velikost budoucích nákupů a ochranné ceny. Ochranu u držené pozice lze jen zpřísnit. Původní částky a stop 8 % jsou horní hranice.</p>'+
  '<h3>Co se synchronizuje</h3><p>Telefon čte živé ceny přímo z Coinbase. Po pětiminutových uzávěrkách načítá společný záznam rozhodnutí z Macu. Mezitím průběžně přeceňuje otevřené pozice. Údaj o hodnotě po prodeji už odečítá náklady. Při kontrole po třech hodinách se pozice neprodají. Změří se, kolik by zbylo po prodeji. Konečný stav používá poslední dostupné nabídky před půlnocí. 3D graf na telefonu dál zobrazuje živé zprávy.</p>'+
  '<p>Načítáme pouze skutečná data z trhu. Pro počáteční hodnoty ukazatelů slouží 336 již uzavřených svíček po pěti minutách. Do výsledku vstupují pouze rozhodnutí po startu měření. Bot nevyužívá sociální sítě ani pohyby cizích peněženek. Rozhodnutí přicházejí po pětiminutových uzávěrkách, poslední signál může vzniknout v 23:55. Ochranný prodej reaguje na obdržené nabídky, pokud jsou čerstvé. Přenos neobsahuje každý obchod na burze. Stop ani zisk nejsou zaručené.</p>'+
  '<p><a target="_blank" rel="noopener noreferrer" href="https://docs.cdp.coinbase.com/exchange/websocket-feed/overview">Zdroj cen</a> · <a target="_blank" rel="noopener noreferrer" href="https://exchange.coinbase.com/fees">Model poplatků</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.cnb.cz/cs/dohled-financni-trh/ochrana-spotrebitele/12-veci-ktere-byste-meli-vedet-o-kryptoaktivech/index.html">Rizika podle ČNB</a></p>')
@@ -2010,6 +2112,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const d=b.dataset
+ if(d.act==='review')return reviewModal()
  if(d.stream)return switchStream(d.stream)
  if(d.act==='portfolioGuide'||d.act==='breakdown'||d.act==='cashFlowInfo'||d.flowinfo)return portfolioHelp(d.act||d.flowinfo)
  if(d.act==='learning')return learning()
