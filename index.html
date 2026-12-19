@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6FtVbfX7NEjQgZ+8W6DKorauhIPThrHHFFkfCfa1CCI='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wHr5PRKf+XHWozf29b+x6VPAmiuW8SriSIefYFafRb4='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -501,6 +501,9 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
 }
 @media(max-width:365px){.duration>strong{font-size:14px}.duration{padding:10px 6px}.duration>span{font-size:11px}}
 
+.usageBody{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(240px,1fr);align-items:center;gap:32px;margin:12px 0}
+.usageChart{width:100%;max-width:528px;margin:auto;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.usageBody{grid-template-columns:minmax(0,1fr);gap:10px}}
 
 :root{--cash:#5bd6ff;--positions:#c2a8ff;--market:#53efbe;--costs:#ffc479}
 #heroTitle{font-size:clamp(23px,2.1vw,30px)}
@@ -2004,6 +2007,55 @@ function holdingDetails(){
  holding+'<p>Bez dřívějšího výstupu pozici uzavřeme při první čerstvé nabídce po 24 hodinách. Po růstu o 3 % se ochrana posouvá za maximem ve vzdálenosti 1,5 %. Stávající ochrannou cenu lze pouze zvyšovat. Cena může přeskočit hranici, zejména po výpadku. Výsledek na hranici je odhad po nákladech.</p>')
 }
 
+/* Time-weighted cost basis. No inferred prices during an interruption.
+   Work back from paid principal in case the phone has only the last 100 events. */
+function allocatedCapital(s){
+ const end=s.done?(s.asOf??midnight):s.stamp,msDay=86400000
+ const truncated=s.buys+s.sells>s.trades.length
+ if(truncated&&!s.trades.length)return null
+ const start=Math.max(s.start,end-msDay,truncated?s.trades[0].ms:s.start)
+ if(!(end>start))return null
+ const payments=s.trades.filter(t=>t.ms>=start&&t.ms<=end)
+ let principal=s.summary.paid,boundary=end,area=0,peak=0,overTen=0
+ const segments=[]
+ function span(t){
+  if(t===boundary)return true
+  const p=Math.abs(principal)<1e-7?0:principal/s.base
+  if(!Number.isFinite(p)||p<0||p>.4000001||t>boundary)return false
+  area+=p*(boundary-t)
+  if(p>=.1-1e-9)overTen+=boundary-t
+  peak=Math.max(peak,p)
+  segments.push({from:t,to:boundary,p})
+  boundary=t
+  return true
+ }
+ for(let i=payments.length-1;i>=0;i--){
+  const t=payments[i]
+  if(!span(t.ms))return null
+  principal+=t.side==='buy'?-t.amount:t.amount-t.pnl
+ }
+ if(!span(start)||(!truncated&&start===s.start&&Math.abs(principal)>.00001))return null
+ return {start,end,average:area/(end-start),peak,overTen,segments:segments.reverse()}
+}
+function participationPanel(s){
+ const a=allocatedCapital(s)
+ if(!a)return ''
+ const x=ms=>+(36+260*(ms-a.start)/(a.end-a.start)).toFixed(3)
+ const y=p=>+(98-p*210).toFixed(3)
+ const pc=p=>capPercent(p)+' %',mean=pc(a.average)
+ const label='Podíl původního vkladu od '+longStamp(a.start)+' do '+longStamp(a.end)+'. Průměr '+mean+', maximum '+pc(a.peak)+'.'
+ const line='M36 '+y(a.segments[0].p)+a.segments.map(seg=>'V'+y(seg.p)+'H'+x(seg.to)).join('')
+ const dashed=[0,.2,.4].map(p=>'<path d="M36 '+y(p)+'H296" fill="none" stroke="#45566e" stroke-dasharray="3 4"/><text x="0" y="'+(y(p)+3)+'">'+Math.round(100*p)+' %</text>').join('')
+ const dates=[a.start,(a.start+a.end)/2,a.end].map((t,i)=>'<text text-anchor="'+['start','middle','end'][i]+'" x="'+x(t)+'" y="115">'+dateCz(Math.floor(t/1000))+'</text>').join('')
+ const showGap=(s.gaps||[]).some(g=>g.from<a.end&&g.to>a.start)||(s.observation?.stale&&s.stamp<a.end)
+ return '<article id="capitalUsage" class="card logcard"><h2>Kolik z vkladu pracovalo</h2>'+
+ '<p class="boxnote">'+longStamp(a.start)+' – '+longStamp(a.end)+' · Praha</p>'+
+ '<div class="usageBody"><svg viewBox="0 0 300 120" class="usageChart" role="img" aria-label="'+label+'" font-size="10" fill="#bacbdf">'+dashed+dates+
+ '<path d="'+line+'V98H36Z" fill="#46e6bd" fill-opacity="0.11"/><path d="'+line+'" fill="none" stroke="#54dfbd" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+
+ '<div>'+kv('Průměr podle času',mean)+kv('Nejvíc najednou',pc(a.peak))+kv('Alespoň 10 % vkladu',a.overTen?holdingAge(a.overTen/1000):'0 min')+'</div></div>'+
+ '<p class="boxnote">Graf ukazuje nákupní cenu otevřených pozic jako podíl z původních 10 000 $. Průměr počítáme podle délky držení včetně času v hotovosti. Údaj „V kryptu“ se mění i s cenou.'+(showGap?' Během výpadku počítáme dál s drženými pozicemi.':'')+'</p></article>'
+}
+
 /* Choose one paper portfolio at a time. Never include cash contributions in P&L. */
 let fundingChoice='large',capital=null,capitalNow=null,capitalPeriod='live',capitalPoll=0,capitalBusy=false,capitalErr=false,capViewSig='',capitalChanged=false
 const capStart=1797692400000
@@ -2170,7 +2222,7 @@ function paintCapital(){
  renderMoney(b,names,capChart())
  const oldest=b.positions[0],age=oldest?holdingAge(((active?t:s.stamp)-oldest.since)/1000):''
  const title=held?(active?'Držíme ':'V záznamu držíme ')+names:'Vše v hotovosti'
- const why=held?'Nákupy za '+money(s.summary.paid)+' · '+capPercent(s.summary.exposureCost,1)+' % původní částky.'+(!s.done&&room<.01?' Zbývající riziko už kryje otevřené pozice.':''):s.locked?'Dosažen denní limit.':s.done?'Měření skončilo bez otevřené pozice.':room<1?'Do denní hranice ztráty zbývá '+money(room)+'. Větší nákup už dnešní pravidla nedovolí.':pending?'Čekáme na potvrzený signál.':'Čekáme na potvrzený signál. Čtyřicet procent je horní hranice.'
+ const why=held?'Nákupy za '+money(s.summary.paid)+' · '+capPercent(s.summary.exposureCost,1)+' % původní částky.'+(!s.done&&room<.01?' Do denní hranice ztráty nezbývá rezerva na další nákup.':''):s.locked?'Dosažen denní limit.':s.done?'Měření skončilo bez otevřené pozice.':room<1?'Do denní hranice ztráty zbývá '+money(room)+'. Větší nákup už dnešní pravidla nedovolí.':pending?'Čekáme na potvrzený signál.':'Čekáme na potvrzený signál. Čtyřicet procent je horní hranice.'
  html('story','<div class="storyLine"><span class="dot '+(held?'violet':'sky')+'"></span><b>'+title+'</b><span>'+why+'</span>'+(held?'<button class="link holdButton" data-act="capitalPositions"><span>Nejdéle držíme '+oldest.k+' · '+age+'</span><span>Detail '+icon('arrow',15)+'</span></button>':'')+'</div><button class="link" data-act="capitalInfo">Proč '+icon('arrow',15)+'</button>')
  const sig=[s.stamp,pending,s.done,s.asOf].join('/')
  if(capViewSig===sig)return
@@ -2207,6 +2259,7 @@ function capOverview(){
  kv('Započtené poplatky a skluz',signed(-b.paid||0))+kv('Odhad prodeje · náklady',signed(-b.estimate||0))+
  '<div class="rule"></div>'+kv('Čistá změna',signed(b.net),color(b.net))+kv('Hodnota účtu',money(b.value))+
  kv('Průměr na hodinu',dur>=.25?signed(b.net/dur):'Po 15 minutách')+
+ (s.day>Math.floor(s.start/86400000)?kv('Od půlnoci UTC',signed(b.value-s.dayOpen),color(b.value-s.dayOpen)):'')+
  kv('Denní hranice ztráty',money(s.dayOpen*.01))+
  kv('Zbývá na riziko dalších nákupů',money(availableRisk(s)))+
  '<p class="boxnote">Rezerva počítá i s prodejem držených pozic na ochranné ceně. Vychází z posledního přepočtu na Macu. Nový den začíná o půlnoci UTC, v Praze v zimě v 01:00.</p>'+
@@ -2223,7 +2276,7 @@ function capPolicy(){
  '<p>V 19:38 měly všechny páry čerstvou cenu a jejich API uvádělo běžný režim. Burza tehdy uváděla omezení na limitní pokyny a plný režim oznámila až ve 20:09. Oba ochranné prodeje z 19:38 jsou modelové. Reálné provedení ani cenu v této chvíli nelze potvrdit.</p>'+
  '<h3>Kolik zapojíme</h3><p>Nejvýše dvě různé měny, každá za maximálně 20 % a spolu do 40 % při nákupu. Základem je nižší z počáteční a aktuální hodnoty. Při slabším signálu jde o 10 %, při rizikovém vývoji nákupy čekají. Po nákupu se procento může s cenou změnit. Do stejné měny za trvání pozice nepřikupujeme.</p>'+
  '<h3>Kdy nakoupíme</h3><p>Každých pět minut hledáme návrat nad objemově vážený průměr (VWAP), průraz hodinového maxima, překřížení klouzavých průměrů, odraz RSI nebo dvě rostoucí svíčky se závěrem nad VWAP a potvrzeným objemem. Při půlhodinové kontrole stačí i silný trh. To znamená růst nad VWAP a růst aspoň dvou ze tří měn během půlhodiny. Při souběhu má přednost vyšší objem vůči obvyklému.</p>'+
- '<p>Pokles pod VWAP nebo půlhodinový pokles alespoň 1,309 % zastaví nové vstupy do dané měny. Chybějící přepočet také znamená pauzu. Počkáme nejdéle minutu od uzávěrky. Nabídka smí být stará nejvýš 5 sekund, rozpětí cen nejvýš 0,15 % a odchylka od závěru nejvýš 0,5 %.</p>'+
+ '<p>Půlhodinový pokles při ceně pod VWAP nebo pokles alespoň o 1,309 % za půl hodiny zastaví nové vstupy do dané měny. Chybějící přepočet také znamená pauzu. Počkáme nejdéle minutu od uzávěrky. Nabídka smí být stará nejvýš 5 sekund, rozpětí cen nejvýš 0,15 % a odchylka od závěru nejvýš 0,5 %.</p>'+
  '<h3>Ochrana větší pozice</h3><p>Plánované riziko je nejvýš 0,5 % účtu na vstup, nanejvýš 50 USD. Ochranná cena je 1,2 % pod nabídkou při plném nákupu, 0,9 % při polovičním a při zhoršení trhu až 0,6 % pod vstupem. Pouze ji zvyšujeme. Po růstu o 3 % sleduje maximum z odstupu 1,5 %. K prodeji může dojít dřív nebo na první čerstvé nabídce po 24 hodinách. Po prodeji stejnou měnu nejméně hodinu vynecháme.</p>'+
  '<p>Pro denní hranici 1 % od půlnoci UTC počítáme i aktuální ochranné ceny ostatních pozic. Při dosažení hranice prodáváme s příštími čerstvými nabídkami a další vstupy čekají do dalšího dne UTC. Skok ceny nebo výpadek mohou ztrátu zvětšit.</p>'+
  '<p>Pouze simulace bez páky. Používáme skutečné nabídky Coinbase a poplatek 0,60 % plus skluz 0,05 % na každé straně. Předpokládáme celé množství, neměříme dostupnou hloubku trhu. Přesná cena ani zisk nejsou zaručené.</p>'
@@ -2252,7 +2305,7 @@ function capitalAnalysis(){
  }).join('')
  html('capAnalytics','<div class="card logcard"><div class="flex split wraprow"><h2>Větší účet · 10 000 USD</h2><button class="link" data-act="capitalInfo">Pravidla '+icon('help',16)+'</button></div><div class="metricgrid topgap">'+
  item('V kryptu',capPercent(b.exposure)+' %')+item('Největší propad',n(s.dd*100,4)+' %')+item('Nákupy / prodeje',s.buys+' / '+s.sells)+item('Ziskové prodeje',s.positive)+'</div><p class="boxnote">Maximálně 20 % účtu na měnu a 40 % celkem při nákupu. Podíl se dále mění podle cen. Vstupy a prodeje jsou simulované.</p>'+
- '<button class="link" data-act="saveCapital">Stáhnout obchody v CSV '+icon('download',16)+'</button></div>'+
+ '<button class="link" data-act="saveCapital">Stáhnout obchody v CSV '+icon('download',16)+'</button></div>'+participationPanel(s)+
  '<div class="grid loggrid liveevents"><article class="card"><h2>Kde jsou prostředky</h2>'+capOverview()+'</article><article class="card"><h2>Co držíme</h2>'+capPositions()+'</article></div>'+
  '<div class="grid loggrid liveevents"><article class="card">'+capHistory()+'</article><article class="card"><h2>Po pěti minutách</h2>'+rows+'</article></div>'+
  '<button class="link" data-ledger="original">Porovnat původní strategie účtu 500 USD '+icon('arrow',16)+'</button>')
@@ -2756,7 +2809,7 @@ function paintHub(){
  else if(view==='goal')showGoal()
  else if(view==='compare')comparePage()
 }
-function eventLine(t,title,text){return '<div class="timeevent"><span class="mono muted">'+(snapshot.rolling?longStamp(t*1000):dateCz(t,false,true))+'</span><div><strong>'+title+'</strong><div class="caption">'+text+'</div></div></div>'}
+function eventLine(t,title,text){return '<div class="timeevent"><span class="mono muted">'+((usingCapital()&&(view==='hub'||view==='compare'&&!detailMode)?currentCapital():snapshot).rolling?longStamp(t*1000):dateCz(t,false,true))+'</span><div><strong>'+title+'</strong><div class="caption">'+text+'</div></div></div>'}
 function comparePage(){
  const cap=usingCapital()&&!detailMode
  $('capAnalytics').hidden=!cap
