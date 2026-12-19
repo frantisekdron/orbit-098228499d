@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MaN3PnNGU+ja/T8H4byXKsowwW9z2VaxkoRvPplH2CA='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6FtVbfX7NEjQgZ+8W6DKorauhIPThrHHFFkfCfa1CCI='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -2143,7 +2143,7 @@ function paintCapital(){
  set('since','od 19. 12. 16:00')
  set('oneAmount',n(b.value))
  set('oneNet',signed(b.net,fmtUSD));$('oneNet').className='badge '+color(b.net)
- set('onePercent',(b.net>0?'+':'')+n(b.net/100,3)+' %');$('onePercent').className=color(b.net)
+ set('onePercent',(b.net>0?'+':'')+n(b.net/100,4)+' %');$('onePercent').className=color(b.net)
  set('bank',money(b.cash));set('heldTitle',names||'V kryptu');set('coinValue',money(b.invested))
  set('exposureTitle','V kryptu '+capPercent(b.exposure,1)+' %')
  set('capAllocation','Vloženo '+capPercent(s.summary.exposureCost)+' % z 10 000 $ · strop 40 %')
@@ -2251,7 +2251,7 @@ function capitalAnalysis(){
   return eventLine(x.end,deals.length?'Nákup '+deals.map(e=>e.k+' '+money(e.amount)).join(' a '):hits.length?'Bez dalšího nákupu':'Bez signálu',hits.join('<br>')||'Žádná z měn nesplnila podmínky.')
  }).join('')
  html('capAnalytics','<div class="card logcard"><div class="flex split wraprow"><h2>Větší účet · 10 000 USD</h2><button class="link" data-act="capitalInfo">Pravidla '+icon('help',16)+'</button></div><div class="metricgrid topgap">'+
- item('V kryptu',capPercent(b.exposure)+' %')+item('Největší propad',n(s.dd*100,3)+' %')+item('Nákupy / prodeje',s.buys+' / '+s.sells)+item('Ziskové prodeje',s.positive)+'</div><p class="boxnote">Maximálně 20 % účtu na měnu a 40 % celkem při nákupu. Podíl se dále mění podle cen. Vstupy a prodeje jsou simulované.</p>'+
+ item('V kryptu',capPercent(b.exposure)+' %')+item('Největší propad',n(s.dd*100,4)+' %')+item('Nákupy / prodeje',s.buys+' / '+s.sells)+item('Ziskové prodeje',s.positive)+'</div><p class="boxnote">Maximálně 20 % účtu na měnu a 40 % celkem při nákupu. Podíl se dále mění podle cen. Vstupy a prodeje jsou simulované.</p>'+
  '<button class="link" data-act="saveCapital">Stáhnout obchody v CSV '+icon('download',16)+'</button></div>'+
  '<div class="grid loggrid liveevents"><article class="card"><h2>Kde jsou prostředky</h2>'+capOverview()+'</article><article class="card"><h2>Co držíme</h2>'+capPositions()+'</article></div>'+
  '<div class="grid loggrid liveevents"><article class="card">'+capHistory()+'</article><article class="card"><h2>Po pěti minutách</h2>'+rows+'</article></div>'+
@@ -2720,8 +2720,8 @@ function renderSpace(){
  while(pulses.length&&pulses[0].at<t-60000)pulses.shift()
  const all=coins.every(fresh),state=all?'Živé ceny':coins.some(fresh)?'Část cen chybí':'Připojuji ceny'
  html('conn','<span class="dot '+(all?'up':'amber')+'"></span>'+state+'<span class="mono">'+dateCz(now(),false,true)+'</span>')
- if(snapshot.done&&mode3==='money')html('conn','<span class="dot sky"></span>'+(isFirst(snapshot)?'Stav v 15:42':'Stav o půlnoci'))
- if(lateLong(snapshot)&&mode3==='money')html('conn','<span class="dot amber"></span>Uložený stav')
+ if(!bigHome()&&snapshot.done&&mode3==='money')html('conn','<span class="dot sky"></span>'+(isFirst(snapshot)?'Stav v 15:42':'Stav o půlnoci'))
+ if(!bigHome()&&lateLong(snapshot)&&mode3==='money')html('conn','<span class="dot amber"></span>Uložený stav')
  const sum=byCoin(()=>0)
  for(const p of pulses)sum[p.k]++
  const span=Math.min(60,Math.max(1,now()-feedStarted))
