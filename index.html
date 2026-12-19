@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rps9BZQ0eXNXOZDKjC7p9QMote1y3XcfPCm2125NmP4='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iMncMkP2mdfCwf12d8hhOMCkL9NYYT28z2EyFF4YGy4='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -466,6 +466,41 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
  #stages .group{width:100%}#stages .group button{flex:1}
 }
 
+
+.moreLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g);margin:var(--g) 0}
+.moreLinks .historylink{margin:0}
+#views{width:fit-content;margin:0 0 18px}
+#views button{min-height:36px;padding:8px 18px}
+#evidence .topgap,#batchHead .topgap{margin:17px 0}
+#evidence .item strong,#batchHead .item strong{font:650 21px var(--display);display:block;letter-spacing:-.03em}
+#batchHead .summary{line-height:1.55}
+#durations,.checksLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+.checksLine{margin-bottom:0}
+.checksLine>div,.duration{border-radius:14px;border:1px solid #273952;background:#0d1728;padding:18px}
+.checksLine .kv{margin:9px 0 0}
+.duration{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.duration:hover,.duration.sel{background:#193149;border-color:#5085b1}
+.duration>b{font:650 17px var(--display)}
+.duration>span{font-size:13px;color:var(--muted)}
+.duration>strong{font:650 23px var(--display);letter-spacing:-.035em}
+#intervals .logcard .boxnote{margin:13px 0}
+@media(max-width:980px){
+ .checksLine{grid-template-columns:1fr}
+ .moreLinks{grid-template-columns:1fr;gap:9px}
+}
+@media(max-width:650px){
+ #views{width:100%}#views button{flex:1;padding:6px 9px}
+ .duration{padding:10px 9px}
+ #durations,.checksLine{gap:7px}
+ .duration>b{font-size:16px}
+ .duration>span{font-size:12px}
+ .duration>strong{font-size:16px}
+ .checksLine>div{padding:13px 15px}
+ #evidence .item strong,#batchHead .item strong{font-size:19px}
+ #evidence .link{font-size:12px}
+}
+@media(max-width:365px){.duration>strong{font-size:14px}.duration{padding:10px 6px}.duration>span{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -514,18 +549,36 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
  </article>
  </div>
  <div id="quick"></div>
+ <div class="moreLinks">
+ <button class="card historylink" data-pane="intervals">
+  <i data-icon="pulse"></i><span><b id="intervalTitle">Rychlý test</b><small id="intervalHint">Porovnání nákupů na 1, 5 a 15 minut.</small></span><i data-icon="right"></i>
+ </button>
  <button class="card historylink" data-go="goal">
   <i data-icon="history"></i><span><b id="horizon">Cíl do půlnoci · 5 000 USD</b><small id="shortSummary">Od začátku měření na skutečných cenách.</small></span><i data-icon="right"></i>
  </button>
+ </div>
  <div id="checks"></div>
  <div class="grid loggrid liveevents"><article class="card"><div class="flex split"><h2>Co bot udělal</h2><button class="link" data-go="compare">Všechny strategie <i data-icon="arrow"></i></button></div><div id="timeline"></div></article>
  <article class="card"><h2>Pravidla testu</h2><div id="guardrails"></div><button class="link" data-act="help">Jak se počítá výsledek <i data-icon="right"></i></button></article></div>
 </section>
 <section id="compare" hidden>
- <div class="titleline pageTitle"><h1>Porovnání strategií</h1><div class="muted end">Každá začala s 500 USD</div></div>
+ <div class="titleline pageTitle"><h1>Porovnání strategií</h1><div class="muted end" id="viewNote">Každá začala s 500 USD</div></div>
+ <div class="group" id="views" role="group" aria-label="Typ měření"><button class="on" aria-pressed="true" data-pane="principal">Hlavní simulace</button><button aria-pressed="false" data-pane="intervals">Rychlý test</button></div>
+ <div id="intervals" hidden>
+  <article class="card" id="batchHead">Načítám rychlý test…</article>
+  <article class="card logcard"><h2>Průměr na jeden nákup a prodej</h2><p class="boxnote">Vyber délku držení. V horní řadě je průměr na obchod. Dole je součet za každý trh po nákladech.</p>
+   <div id="durations"></div><div id="batchRows"></div>
+  </article>
+  <article class="card logcard"><h2>Proč tolik obchodů?</h2>
+   <p class="boxnote">Zjišťujeme, jak často běžný pohyb pokryje cenu nákupu a prodeje. Od 13:16 běží devět oddělených virtuálních účtů. Pro každou měnu sledujeme tři délky držení. Na pokus použijeme 1,50 USD. Otevřené pozice do součtů zatím nepočítáme.</p>
+   <p class="boxnote">Na hranici každého intervalu použijeme první čerstvou nabídku, pro nákup nejpozději do 12 sekund. Prodej počká na novou nabídku kupujícího. Do stejného okamžiku může spadnout začátek dalšího okna. Skutečná délka se tak může mírně lišit. Na každé straně odečítáme 0,60 % za obchod a 0,05 % na skluz. Cena stopu je 8 % pod nákupní cenou a ztráta 1 % účtu zastaví další nákupy.</p>
+   <p class="boxnote">Časy i trhy se překrývají. Stovky pozorování z jednoho odpoledne nestačí k závěru o trvalé ziskovosti. Jde o výpočet nákladů na spotovém trhu. Neověřujeme skutečné plnění ani minimální částku burzy. Na eToro se takto rychlé obchody mohou dostat do rozporu s pravidly proti scalpingu.</p><button class="link" data-act="tradeGuide">Pravidla platforem <i data-icon="right"></i></button>
+  </article>
+ </div>
  <div id="stages"></div>
  <div id="session">
  <div id="comparison"></div>
+ <article class="card logcard" id="evidence"></article>
  <div id="readout"></div>
  <div id="strategyRows"></div>
  <div class="card logcard"><h2>Rozhodnutí po pěti minutách</h2><div id="decisionLog"></div></div>
@@ -1061,6 +1114,91 @@ function showChecks(){
  html('checks','<article class="card"><div class="flex split wraprow"><h2>Co bot zkontroloval</h2><span class="muted">'+signalName(method)+' · '+dateCz(snapshot.barEnd)+'</span></div><p class="boxnote">'+msg+' Čísla vedle sebe ukazují měřenou hodnotu a hranici.</p><div class="checkGrid">'+coins.map(checkList).join('')+'</div></article>')
 }
 
+let batch=null,detailMode=false,batchRequest=false,batchCheck=0,displaySec=60,staleBatch=false
+const extraAPI='https://api.github.com/repos/frantisekdron/orbit-098228499d/contents/metrics.bin?ref=intervals'
+const extraRaw='https://raw.githubusercontent.com/frantisekdron/orbit-098228499d/intervals/metrics.bin'
+const addUp=(arr,field)=>arr.reduce((v,r)=>v+r[field],0)
+const money4=x=>n(x,4)+' $'
+function batchPoll(){
+ if(document.hidden||batch?.done||batchRequest||!snapshot)return
+ const ms=Date.now(),expected=Math.floor((ms-33000)/300000)*300000
+ if(!batchCheck||ms-batchCheck>75000&&(!batch||batch.stamp<expected||ms>firstFinish+20000)||ms-batchCheck>20000&&((ms-33000)%300000<18000&&batch?.stamp<expected||ms>=firstFinish+21000&&ms<firstFinish+42000))pullBatch()
+}
+async function pullBatch(){
+ if(batchRequest)return
+ batchRequest=true
+ try{
+  let b
+  try{
+   b=await decryptFile(extraRaw+'?v='+Math.floor((Date.now()-28000)/300000))
+   if(!b.done&&(Date.now()-b.stamp>355000||Date.now()>firstFinish+25000))b=await decryptFile(extraAPI)
+  }catch{b=await decryptFile(extraAPI)}
+  if(b.from!==1797682560000||b.to!==firstFinish||b.sums?.length!==9||!b.sums.every(x=>coins.includes(x.market)&&[60,300,900].includes(x.interval)))throw Error()
+  if(!batch||b.stamp>batch.stamp||b.done)batch=b
+  staleBatch=false
+ }catch{
+  staleBatch=true
+ }finally{batchRequest=false;batchCheck=Date.now();drawBatch()}
+}
+function changeDetail(flag){
+ detailMode=flag
+ for(const el of document.querySelectorAll('#views button')){
+  const act=el.dataset.pane===(flag?'intervals':'principal')
+  el.classList.toggle('on',act)
+  el.setAttribute('aria-pressed',String(act))
+ }
+ $('stages').hidden=flag;$('session').hidden=flag;$('intervals').hidden=!flag
+ set('viewNote',flag?'9 virtuálních účtů · 1,50 USD na obchod':'Každá začala s 500 USD')
+ if(flag){drawBatch();batchPoll()}
+ else{compareSig='';if(view==='compare')comparePage()}
+}
+function drawBatch(){
+ if(!batch){
+  if(staleBatch)html('batchHead','<p class="notice">Přenos rychlého testu není dostupný. <button data-act="refreshBatch" class="link">Znovu načíst</button></p>')
+  return
+ }
+ const a=batch.sums,closed=addUp(a,'closed'),wins=addUp(a,'won'),before=addUp(a,'before')
+ const freshness=batch.done?'Výsledek v 15:42':('Stav v '+localClock(batch.stamp))
+ set('intervalTitle','Rychlý test · uzavřeno '+closed)
+ set('intervalHint',wins+' v zisku po nákladech · '+freshness)
+ if(!detailMode)return
+ const late=staleBatch||!batch.done&&(Date.now()-batch.stamp>365000||Date.now()>firstFinish+50000)
+ const omitted=addUp(a,'skipped')
+ const open=a.filter(r=>r.open).length
+ const limitTxt=a.some(r=>r.locked)?'Některý test narazil na denní limit.':''
+ const title=closed?'Kolikrát se nákup vyplatil?':'Čekáme na první prodej'
+ const threshold=n(batch.threshold*100,3)+' %'
+ html('batchHead','<div class="flex split wraprow"><h2>'+title+'</h2><span class="'+(late?'amber':'muted')+'">'+freshness+'</span></div>'+
+ (late?'<p class="notice">Poslední souhrn může být zastaralý. <button class="link" data-act="refreshBatch">Načíst znovu</button></p>':'')+
+ '<div class="metricgrid topgap">'+item('Uzavřeno',n(closed,0))+item('Před náklady v plusu',n(before,0))+item('Po nákladech v plusu',n(wins,0),wins?'up':'')+item('Hranice návratnosti','+'+threshold,'sky')+'</div>'+
+ '<div class="summary">'+(closed?'V '+before+' případech by prodejní cena převýšila nákupní. Po obou poplatcích a skluzu '+(wins?'zůstalo v plusu '+wins+' z '+closed+'.':'nezbyl žádný ziskový obchod.'):'První výsledek dorazí po uzavření pozice.')+' Aby se vrátilo všech '+money(batch.usd)+', musí nabídka kupujícího překonat původní cenu prodávajícího přibližně o '+threshold+'.</div>'+
+ '<p class="boxnote">Měříme od 13:16 do 15:42 na živých cenách. '+(batch.done?'Měření skončilo.':'Výpis se obnovuje po pěti minutách.')+' Vynechaná okna · '+omitted+'. Otevřené pozice · '+open+'. '+limitTxt+'</p>')
+ html('durations',[60,300,900].map(sec=>{
+  const rows=a.filter(x=>x.interval===sec),ct=addUp(rows,'closed')
+  const net=addUp(rows,'net')
+  return '<button class="duration '+(sec===displaySec?'sel':'')+'" data-sec="'+sec+'" aria-pressed="'+(sec===displaySec)+'"><b>'+sec/60+' min</b><span>'+ct+' pokusů</span><strong class="'+color(net)+'">'+(ct?signed(net/ct,money4):'—')+'</strong></button>'
+ }).join(''))
+ const chosen=a.filter(r=>r.interval===displaySec)
+ html('batchRows','<div class="checksLine">'+chosen.map(r=>{
+  return '<div><div class="flex split"><b>'+r.market+' / USD</b><b class="'+color(r.net)+'">'+(r.closed?signed(r.net,money4):'—')+'</b></div>'+
+   kv('V zisku po nákladech',r.won+' z '+r.closed)+kv('Před náklady',r.closed?signed(r.gross,money4):'—')+kv('Poplatky a skluz',r.closed?money4(r.cost):'—')+
+   kv('Nejlepší pohyb ceny',r.bestMove===null?'—':pct(r.bestMove))+kv('Poslední prodej',r.latest?localClock(r.latest):'—')+'</div>'
+ }).join('')+'</div>')
+}
+function evidence(){
+ const seq=methods.map(k=>paper(k).w.trades)
+ const all=seq.flat(),entries=all.filter(x=>x.side==='buy'),sells=all.filter(x=>x.side==='sell')
+ const unique=new Set(entries.map(o=>o.sym+':'+o.t)).size
+ const shared=entries.length>unique
+ html('evidence','<div class="flex split wraprow"><h2>Kolik toho zatím víme</h2><button class="link" data-act="learning">Jak to hodnotit '+icon('help',16)+'</button></div><div class="metricgrid topgap">'+item('Nákupy',entries.length)+item('Různé vstupy',unique)+item('Dokončené obchody',sells.length)+item('V zisku po nákladech',sells.filter(o=>o.pnl>0).length)+'</div><p class="boxnote">'+(shared?'Stejnou měnu koupenou ve stejnou sekundu počítáme jako jediný různý vstup. ':'')+'Otevřená pozice se promítá do hodnoty účtu. Mezi dokončené obchody ji zařadíme až po prodeji. Pokusy z rychlého testu se sem nepřičítají.</p>')
+}
+function learning(){
+ modal('Jak poznat, co funguje','<p>Za několik hodin poznáme, jestli cena dorazila včas, jak často vznikají signály a jak velkou část pohybu vezmou náklady. Pro odhad dlouhodobé ziskovosti potřebujeme sledovat stejná pravidla během růstu, poklesu i klidného trhu.</p>'+
+ '<h3>Co sledovat v deníku</h3><p>Pro každou strategii zvlášť sleduj výsledek po všech nákladech, největší propad, dobu s otevřenou pozicí a srovnání s hotovostí. Zkus si výsledek bez nejlepšího obchodu. Když stojí celý zisk na jednom zásahu, je závěr velmi nejistý.</p>'+
+ '<h3>Jak dlouho sbírat výsledky</h3><p>Orientační první kontrola může být po 100 uzavřených obchodech jedné strategie. Při jednom obchodu denně by to trvalo zhruba 100 dní. Pokud by 50 ze 100 nezávislých pokusů vyšlo, i při stálé šanci na úspěch by orientační 95% Wilsonův interval sahal zhruba od 40 do 60 %. Obchody na stejném trhu často závisejí jeden na druhém. Samotná úspěšnost navíc ignoruje velikost zisků a ztrát.</p>'+
+ '<p>Bot se za běhu nepřeučuje. Úprava pravidel patří do odděleného testu na dalších živých cenách. Dnešní záznam končí o půlnoci. <a target="_blank" rel="noopener noreferrer" href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm">Výpočet intervalu podle NIST</a>.</p>')
+}
+
 let snapshot,secret,scene,method='breakout',view='hub',freshTry=0,displaySig='',compareSig='',logSig='',pulling=false,points=[]
 let lagHint='',checkpointMode=false,latestState
 const stateAPI='https://api.github.com/repos/frantisekdron/orbit-098228499d/contents/state.bin?ref=data'
@@ -1117,7 +1255,7 @@ function posExplain(id,w){
 async function decryptFile(url){
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)
  try{
-  const res=await fetch(url,{headers:url===stateAPI?{Accept:'application/vnd.github.raw+json'}:{},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal,redirect:'error'})
+  const res=await fetch(url,{headers:url===stateAPI||url===extraAPI?{Accept:'application/vnd.github.raw+json'}:{},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal,redirect:'error'})
   if(!res.ok)throw Error('síť '+res.status)
   const data=new Uint8Array(await res.arrayBuffer())
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12))
@@ -1226,6 +1364,7 @@ function paintHub(){
 }
 function eventLine(t,title,text){return '<div class="timeevent"><span class="mono muted">'+dateCz(t,false,true)+'</span><div><strong>'+title+'</strong><div class="caption">'+text+'</div></div></div>'}
 function comparePage(){
+ if(detailMode)return
  stageUI()
  const subtotal=coins.reduce((s,k)=>s+passive(k)/3,0)
  const sorted=methods.map(id=>({id,...paper(id)})).sort((a,b)=>b.net-a.net)
@@ -1233,7 +1372,7 @@ function comparePage(){
  if(compareSig!==snapshot.stamp){
   compareSig=snapshot.stamp
   html('comparison','<article class="card"><h2>Hodnota účtu po nákladech</h2><p class="boxnote" id="compareTop"></p><div class="legend">'+methods.map(id=>'<span class="legendItem"><span class="sample" style="color:'+colors[id]+'"></span>'+signalName(id)+'</span>').join('')+'</div><div id="labplot" class="labplot"></div><div id="benchmarks"></div></article>')
-  plotStudy();showReplay()
+  plotStudy();showReplay();evidence()
   const list=snapshot.requested.slice().reverse()
   html('decisionLog',list.map(b=>{
    const buys=methods.filter(id=>snapshot.sims[id].w.trades.some(r=>r.side==='buy'&&r.signal?.t===b.end))
@@ -1252,7 +1391,7 @@ function comparePage(){
 }
 function plotStudy(){
  const el=$('labplot')
- if(!el||view!=='compare')return
+ if(!el||view!=='compare'||detailMode)return
  const w=el.clientWidth,h=el.clientHeight,a=snapshot.series
  const vals=a.flatMap(row=>row.slice(1,5)),lo=Math.min(...vals,499.99)-.04,hi=Math.max(...vals,500.01)+.04
  const left=4,right=w-60,x=i=>left+(right-left)*(a[i][0]-snapshot.start)/Math.max(1,snapshot.stamp-snapshot.start),y=v=>8+(h-39)*(hi-v)/(hi-lo)
@@ -1287,7 +1426,7 @@ function go(p){
  $('warn').hidden=true
  window.scrollTo(0,0)
  if(p!=='compare'&&checkpointMode){checkpointMode=false;snapshot=latestState;updateRemote()}
- if(p==='compare')compareSig=''
+ if(p==='compare')changeDetail(false)
  paintHub()
 }
 $('pick').onchange=$('goalPick').onchange=e=>{method=e.target.value;updateRemote();paintHub()}
@@ -1295,6 +1434,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const d=b.dataset
+ if(d.act==='learning')return learning()
+ if(d.act==='refreshBatch')return pullBatch()
+ if(d.pane){if(view!=='compare')go('compare');changeDetail(d.pane==='intervals');return}
+ if(d.sec){displaySec=Number(d.sec);drawBatch();return}
  if(d.act==='tradeGuide')return tradeGuide()
  if(d.go)return go(d.go)
  if(d.market||d.coin){asset=d.market||d.coin;scene.select(asset);return go('market')}
@@ -1309,6 +1452,7 @@ document.addEventListener('click',e=>{
 let resizer
 window.addEventListener('resize',()=>{clearTimeout(resizer);resizer=setTimeout(()=>{if(view==='compare')plotStudy();if(view==='market')showMarket()},110)})
 function pollRemote(){
+ batchPoll()
  const s=latestState
  if(document.hidden||!s||s.done&&s.end===midnight)return
  const ms=Date.now(),freshFor=ms-freshTry,sec=now()%300
@@ -1335,7 +1479,7 @@ async function boot(){
  buildWatch();updateRemote();scene=makeSpace($('space'))
  feedStarted=epoch()
  stopFeed=marketFeed(onData)
- go('hub')
+ go('hub');batchPoll()
  setInterval(()=>{if(!document.hidden){paintHub();pollRemote()}},1000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintHub();pollRemote()}})
 }
