@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MsIORFEGGK9C78qMdaKbMRap/DfBHTYz4g/9aF1Nj9Y='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Orbit · živá simulace</title>
+<style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--text);background:var(--bg);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,a,input,select{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:0;padding:0;white-space:nowrap;transition:background .16s,border-color .16s,color .16s;line-height:1.35}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+a{color:var(--sky);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+i,.icon{display:inline-flex;flex:none;align-items:center;justify-content:center;font-style:normal}
+svg{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.display{font-family:var(--display);line-height:1.23;letter-spacing:-.04em}
+h1{font-size:21px;font-weight:650}h2{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:650}h3{font-size:16px;letter-spacing:-.025em}h2 i{color:var(--sky)}
+.flex,.titleline,.controls,.legend,footer,.botbuttons{display:flex;align-items:center;gap:10px}
+.split,footer{justify-content:space-between}
+.end{margin-left:auto}
+.center{text-align:center}
+.wraprow{flex-wrap:wrap}
+.muted,.caption,.legend,footer,.hint{color:var(--muted)}
+.muted,.legend{font-size:13px}
+.caption,footer{font-size:12px}
+.up{color:var(--up)}.down{color:var(--down)}.violet{color:var(--violet)}.sky{color:var(--sky)}.amber{color:var(--warn)}
+.mono{font:12px var(--mono);letter-spacing:-.025em}
+.wrap{width:min(1360px,93%);margin:0 auto}
+header{background:#0d1524;border-bottom:1px solid #1d2b40}
+.bar{display:flex;align-items:center;gap:clamp(34px,6vw,96px);height:74px}
+.logo{display:flex;align-items:center;gap:10px;font:700 29px var(--display);letter-spacing:-1.6px}
+nav{display:flex;align-self:stretch;gap:clamp(22px,3vw,48px)}
+nav button{font-weight:550;color:var(--muted);height:100%;position:relative}
+nav button.active,nav button:hover,.link:hover{color:#fff}
+nav button.active:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--sky);border-radius:3px}
+nav button.active i{color:var(--sky)}
+.safe{background:#182c40;color:#a6e2ff;border:1px solid #274661;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:550}
+.mini{width:33px;height:33px;color:var(--muted);border-radius:50%}
+.mini:hover,.safe:hover{color:white;background:#253750}
+.titleline{min-height:74px;gap:16px}
+.pageTitle{margin:10px 0}
+.pageTitle h1{font-size:28px}
+#status{font-size:13px;color:var(--muted);gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #48e0b611;display:inline-block;flex:none}
+.markets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);margin-bottom:var(--g)}
+.market,.card{border-radius:19px;border:1px solid var(--stroke);background:var(--card);min-width:0}
+.market{position:relative;padding:16px 21px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;overflow:hidden}
+.market:hover{background:#18273a}
+.market.selected{border-color:#549cc8;background:linear-gradient(112deg,#18334b 0%,#102136 90%);box-shadow:inset 0 0 0 .4px #549cc8}
+.coin{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:white}
+.coin svg{width:68%;height:68%}
+.BTC{background:#fa9b27}.ETH{background:#647ff0}.SOL{background:#1d2332;border:1px solid #39465f}
+.market strong{font:650 16px var(--display)}
+.market .usd{color:var(--muted);font:12px var(--mono);margin-left:5px}
+.market .spark{width:clamp(75px,9vw,140px)}
+.market .amount{font-size:15px;margin-top:3px;font-weight:550}
+.market .pct{font-size:12px;font-weight:600;display:block;text-align:right}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(345px,1fr);gap:var(--g)}
+.card{padding:23px 25px;position:relative}
+.bigchart{display:flex;flex-direction:column;min-height:470px}
+.charthead{flex-wrap:wrap;gap:11px}
+#asset .coin{width:31px;height:31px}
+#asset h2{font-size:21px}
+.group{background:#0b1423;display:flex;gap:3px;border:1px solid #223149;border-radius:10px;padding:3px}
+.group button{padding:6px 11px;font-size:13px;color:var(--muted);min-height:29px;font-weight:550;border-radius:7px}
+.group button.on{background:#253a52;color:#ddf1ff;box-shadow:0 1px 3px #0002}
+.group button:not(.on):hover{background:#16263b;color:white}
+#modes button{padding:5px 8px}
+#quote{gap:12px;margin:12px 0 6px}
+.price{font:600 clamp(32px,3vw,43px)/1.12 var(--display);letter-spacing:-.06em;white-space:nowrap}
+.badge{padding:4px 8px;display:inline-flex;align-items:center;gap:5px;border-radius:7px;background:#233146;font-size:13px;font-weight:600;white-space:nowrap}
+.badge.up{background:#143932}.badge.down{background:#3d2534}
+.legend{margin-top:5px;flex-wrap:wrap;gap:8px}
+.legend label{cursor:pointer;gap:6px}
+.legend input{height:15px;width:15px;margin:0 2px 0 0;accent-color:var(--violet)}
+.sample{display:inline-block;width:15px;border-top:2px solid currentColor}
+#vvalue{color:var(--violet);font:12px var(--mono)}
+.plot{position:relative;min-height:252px;margin:9px 0 16px;flex:1;cursor:crosshair;touch-action:pan-y}
+.plot>svg,.equity>svg{position:absolute;inset:0}
+.tooltip{position:absolute;top:3px;pointer-events:none;background:#07101ef5;border-radius:10px;border:1px solid #364a64;min-width:145px;box-shadow:0 6px 20px #0003;padding:10px 12px;font-size:12px;line-height:1.65;z-index:2}
+.cross{position:absolute;width:0;top:0;bottom:22px;border-left:1px dashed #90a6c0;pointer-events:none}
+.chartfoot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--stroke);padding-top:15px}
+.chartfoot .item{display:flex;flex-direction:column;gap:4px}
+.item>span:first-child{color:var(--muted);font-size:12px;display:block}
+.item strong{font:600 15px var(--display);letter-spacing:-.02em}
+.bot{background:radial-gradient(ellipse at 86% 28%,#22375b88,transparent 58%),linear-gradient(140deg,#19253f,#111c2f 70%);overflow:hidden;display:flex;flex-direction:column;border-color:#2a3d5a}
+.bot>*:not(.orb){position:relative;z-index:1}
+.orb{position:absolute;top:28px;right:-21px;width:49%;pointer-events:none;opacity:.93}
+.orb svg{animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:rotate(22deg) translateY(3px)}}
+.account{padding-top:25px;margin-bottom:15px}
+.account .price{margin:6px 0 9px;font-size:clamp(33px,3vw,43px)}
+.account .caption{color:#b4c5dc;font-size:13px}
+#return{border-block:1px solid #2a3952;padding:14px 0;align-items:flex-start}
+#return .item{display:grid;gap:4px}
+.decision{margin:18px 0;line-height:1.5}
+.decision .muted{margin:6px 0 10px;min-height:38px}
+.decision h3{display:flex;align-items:center;gap:10px;font-size:19px}
+#position:not(:empty){padding:10px 0 15px}
+.track{height:4px;border-radius:5px;background:#2c3c55;overflow:hidden;margin:7px 0}
+.track>span{display:block;border-radius:5px;height:100%;background:var(--sky)}
+.botbuttons{margin-top:auto;margin-bottom:10px;flex-wrap:wrap}
+.botbuttons button{flex:1}
+.primary,.secondary{padding:12px 16px;border-radius:11px;min-height:42px;font-weight:600}
+.primary{background:#96dbff;color:#092138;border:1px solid #a6e2ff}
+.primary:hover:not(:disabled){background:#b4e7ff}
+.secondary,select{background:#1b2a42;border:1px solid #324562;color:var(--text)}
+.secondary:hover:not(:disabled){background:#2b3d58}
+.small{font-size:13px;padding:7px 11px;min-height:33px;border-radius:9px}
+.link{color:var(--sky);font-size:13px;gap:5px}
+#signaltime{margin:7px 0 16px}
+.rows{display:grid;gap:0}
+.tr{display:grid;grid-template-columns:1.1fr repeat(3,1fr) 1.1fr;gap:8px;align-items:center;min-height:40px;border-top:1px solid var(--stroke);font-size:13px}
+.tr>*:not(:first-child){text-align:right}
+.tr .coin{width:23px;height:23px}
+.th{border:0;min-height:30px;font-size:12px;color:var(--muted)}
+.tr .pass{color:var(--up)}
+.tr .pass:before{content:'✓ ';font-size:11px}
+.tr button{justify-self:start}
+#bounds{margin-top:8px}
+.kv{display:flex;align-items:baseline;gap:12px;justify-content:space-between;line-height:1.5;font-size:13px;margin:11px 0}
+.kv span:first-child{color:var(--muted)}
+.kv strong{font-weight:550;text-align:right}
+.risk .kv{margin:13px 0}
+footer{padding:23px 0 30px;flex-wrap:wrap;gap:10px}
+footer .link{font-size:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#warn,.notice{padding:12px 16px;margin-top:16px;border:1px solid #594737;background:#302720;color:#ffdaa4;border-radius:12px;font-size:13px;line-height:1.5}
+#modal{padding:0;background:#111c2e;border:1px solid #31435c;border-radius:21px;max-width:min(620px,94%);width:100%;max-height:88dvh;color:var(--text)}
+#modalBox{padding:25px 28px}
+#modal::backdrop{background:#040916c9;backdrop-filter:blur(5px)}
+#modalBox p{color:#c1d0e3;margin:10px 0 15px;line-height:1.65}
+#modalBox h3{margin:22px 0 6px}
+#modalBox .actions{margin-top:24px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#modalBox .actions .on{background:#294866;border-color:var(--sky)}
+#modalBox .plot{height:240px}
+.controls{gap:22px;margin-bottom:17px;flex-wrap:wrap}
+.controls label,.controls>.flex{color:#bfcbdf;font-size:13px;font-weight:550}
+select{font-size:13px;padding:8px 10px;border-radius:9px;min-height:36px}
+.curveBox{display:flex;flex-direction:column}
+.equity{min-height:227px;flex:1;position:relative;margin:19px 0 15px;cursor:crosshair}
+.costs .kv{margin:18px 0;font-size:14px}
+.rule{margin:15px 0;border-top:1px solid #2a3952}
+.costs p,.sub{margin-top:12px}
+.summary{margin-top:18px;padding:14px;background:#1a2a3e;border-radius:12px;font-size:14px;line-height:1.55}
+.days,.ledger{margin-top:var(--g)}
+#stripes{height:74px;display:flex;position:relative;align-items:stretch;margin:15px 0 5px}
+#stripes:before{content:'';position:absolute;inset:50% 0 auto;height:1px;background:#2c3c53}
+#stripes button{flex:1;position:relative;display:block;min-width:0}
+#stripes button:hover,#stripes button:focus-visible{background:#1d2b41}
+#stripes button span{width:min(28px,73%);border-radius:1.5px;position:absolute;left:50%;transform:translateX(-50%);background:currentColor}
+#stripes button span.muted{background:#72859c}
+#dayNote{text-align:center}
+.ledger .sub{margin-bottom:18px}
+.tradeRow{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr 1.3fr 1fr 20px;align-items:center;text-align:left;width:100%;gap:10px;font-size:14px}
+.tradeRow .coin,.logrow .coin{width:26px;height:26px}
+.tradeRow.th{font-size:12px;color:var(--muted)}
+.tradeRow strong,.tradeRow.th span:last-of-type{text-align:right}
+button.tradeRow{border-top:1px solid var(--stroke);padding:13px 0;white-space:normal;border-radius:0}
+button.tradeRow:hover,.logrow:hover{background:#19263a}
+button.tradeRow svg:last-child{justify-self:end}
+.pages{margin-top:15px}
+.methodology{line-height:1.6;margin-top:18px}
+.loggrid .card{min-height:390px}
+.loggrid .chartfoot{margin:20px 0;border-block:1px solid var(--stroke);padding-bottom:15px}
+.logscroll{margin-top:10px;overflow:auto;max-height:600px}
+.event{padding:10px 0;line-height:1.75;border-bottom:1px solid var(--stroke)}
+.empty{display:grid;gap:14px;justify-items:center;text-align:center;padding:35px 3px;color:var(--muted);max-width:440px;margin:auto}
+.empty h3{color:var(--text);font-size:20px}
+.logrow{display:flex;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid var(--stroke)}
+.logrow .end{text-align:right}
+.logrow>strong{min-width:76px;text-align:right}
+@media(min-width:1500px){.plot{min-height:300px}}
+@media(max-width:1180px){
+ :root{--g:13px}.wrap{width:95%}.card{padding:20px}.market{gap:10px;padding:15px}
+ .chartfoot .item strong{font-size:14px}.chartfoot .item span{font-size:11px}
+ .tr{font-size:12px}.th{font-size:11px}.price{font-size:34px}
+ .orb{width:46%;top:38px;right:-8px}.market .spark{width:85px}
+ .chartfoot{gap:8px}.group button{padding-inline:9px}#asset h2{font-size:19px}
+ .bar{gap:36px}nav{gap:25px}
+}
+@media(max-width:1000px){
+ .grid{grid-template-columns:minmax(0,1.7fr) minmax(314px,1fr)}
+ .bigchart .chartfoot{display:grid;grid-template-columns:1fr 1fr}
+ .charthead{align-items:flex-start}.charttools{justify-content:space-between;width:100%}
+ .bigchart .chartfoot .item:nth-child(even){text-align:right}
+ .bigchart .chartfoot .item{gap:0}
+ .card{padding:17px}
+ .market .coin{width:29px;height:29px}.market .spark{width:70px}
+ .market .amount{font-size:14px}.market .usd{font-size:11px}
+ .logo{font-size:25px;gap:6px}.logo svg{width:32px}
+ .bar{gap:30px}.safe{font-size:12px;padding:6px 9px}
+ .signals .th,.signals .tr{grid-template-columns:1fr 1fr 1fr 1fr .75fr;font-size:11px}
+ .tr .coin{display:none}.bot .price{font-size:32px}
+ .controls{gap:12px}.bot h2{font-size:17px}
+ .curveBox .chartfoot{display:grid;grid-template-columns:1fr 1fr}
+ .tradeRow{font-size:13px;gap:6px}
+}
+@media(max-width:860px){
+ .bar{height:auto;min-height:62px;flex-wrap:wrap;padding-top:12px;gap:4px}
+ nav{order:3;flex:0 0 100%;height:46px;gap:0;justify-content:space-around}
+ nav button{gap:6px;font-size:13px}
+ .titleline{min-height:58px;gap:10px}
+ .hint{display:none}#status{font-size:12px}
+ .grid{grid-template-columns:1fr}
+ .card{padding:22px}.market{gap:7px;padding:13px}
+ .market .spark{width:54px}.market .coin{width:27px;height:27px}
+ .market .usd{display:none}
+ .market .amount{font-size:13px}
+ .plot{min-height:280px}.charttools{width:auto}.bigchart{min-height:0}
+ .bigchart .chartfoot,.curveBox .chartfoot{display:flex;gap:12px}
+ .bigchart .chartfoot .item:nth-child(even){text-align:left}
+ .orb{width:210px;right:5%;top:6px}
+ .account{padding-top:12px}.account .price{font-size:38px}
+ .bot{grid-row:2}.decision .muted{min-height:0}.decision{margin:15px 0}
+ .bot .item strong{font-size:17px}.bot .item span{font-size:13px}
+ .botbuttons{margin-bottom:8px}.signals .tr{font-size:13px}.tr .coin{display:grid}
+ .th{line-height:1.25}.signals .th{font-size:12px}
+ .pageTitle h1{font-size:24px}.pageTitle{flex-wrap:wrap}
+ #window{flex-basis:100%}
+ .tradeRow{grid-template-columns:.9fr 1.2fr 1.2fr 1fr 1fr 14px}
+ .tradeRow>span:nth-child(4){display:none}
+}
+@media(max-width:650px){
+ .wrap{width:calc(100% - 28px)}
+ .markets{gap:7px}.market{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;padding:11px 9px;gap:3px 6px;border-radius:13px}
+ .market .coin{width:21px;height:21px}.market>span:nth-child(2){display:contents}
+ .market strong{font-size:14px}.market .amount{flex-basis:100%;font-size:13px;letter-spacing:-.25px}
+ .market .spark{width:100%;display:flex;gap:4px;justify-content:space-between;align-items:center}
+ .spark svg{height:18px}.market .pct{font-size:10px}
+ .market .spark>span:first-child{width:43%}
+ .card{padding:16px;border-radius:16px}
+ .charttools{width:100%}.chartfoot .item strong{font-size:13px}
+ .bigchart .chartfoot,.curveBox .chartfoot{display:grid;gap:10px}
+ .bigchart .chartfoot .item:nth-child(even),.curveBox .chartfoot .item:nth-child(even){text-align:right}
+ .plot{min-height:220px}.price{font-size:32px}
+ h1,h2{font-size:17px}.safe{padding:6px 8px}#status{font-size:11px;gap:6px}
+ .price+.badge,.badge{font-size:12px}#quote{gap:8px}#quote .muted{font-size:12px}
+ .legend{font-size:12px;gap:6px}#vvalue{font-size:11px}#barstamp{font-size:11px}
+ .orb{width:158px;top:31px;right:-10px}
+ .account .price{font-size:34px}.signals .tr{font-size:11px;gap:3px;grid-template-columns:.8fr 1fr 1fr 1fr .95fr}.tr .coin{display:none}
+ .signals .th{font-size:10px;min-height:40px}
+ .signals .link{font-size:12px}.muted{font-size:12px}
+ #signaltime{margin-bottom:6px}.bot .item strong{font-size:15px}.bot .item span{font-size:12px}
+ .pageTitle{margin:17px 0}.pageTitle h1{font-size:23px}
+ .controls{align-items:flex-start;flex-direction:column}
+ .controls .end{margin:0}.controls>.flex{flex-wrap:wrap}
+ .tradeRow{grid-template-columns:.9fr 1.25fr 1fr 16px;font-size:12px}
+ .tradeRow>span:nth-child(2),.tradeRow>span:nth-child(5){display:none}
+ .tradeRow .coin{width:21px;height:21px}
+ .tradeRow .flex{gap:5px}.ledger .small{font-size:12px;padding:6px}
+ .tradeRow.th{font-size:11px}
+ .ledger h2{font-size:16px}
+ .days .caption{font-size:11px;gap:6px}
+ #dayNote{max-width:65%}
+ .loggrid .chartfoot{display:grid;grid-template-columns:1fr 1fr}
+ .logrow{gap:6px;font-size:12px}.logrow .caption{font-size:10px}
+ .logrow>strong{min-width:52px}
+ #modalBox{padding:18px}.bar .end{gap:3px}
+ #modalBox .actions{gap:6px}#modalBox .actions button{padding:10px}
+ footer{justify-content:center;text-align:center;padding-top:20px}
+}
+@media(max-width:410px){
+ .wrap{width:calc(100% - 20px)}.card{padding:14px}.price{font-size:29px}
+ .market{padding:10px 7px}.market .spark>span:first-child{display:none}.market .pct{font-size:11px}
+ .market .amount{font-size:12px}
+ .charttools .group button{padding-inline:8px}.bar .logo{font-size:23px}
+ .bar .logo svg{width:29px}nav button{font-size:12px}nav svg{width:16px}
+ .group button{font-size:12px}.signals .link svg{display:none}
+ h1{font-size:16px}.pageTitle h1{font-size:21px}.titleline{flex-wrap:wrap}
+ .ledger .small svg{display:none}.ledger .small{font-size:11px}
+ .orb{width:125px;right:-5px;top:53px}
+ .account .price{font-size:30px}
+ .signals .tr{font-size:10px}.signals .th{font-size:10px}
+}
+@media(max-width:355px){
+ .card{padding:12px}.market .amount{font-size:11px}.mini{width:28px}.group button{padding-inline:6px}
+ .bar nav button svg{display:none}.charttools{gap:4px}.charttools .group button{padding-inline:5px}
+ .tr .pass:before{display:none}.market strong{font-size:12px}
+ .ledger h2{font-size:14px}.orb{opacity:.5}.bigchart .chartfoot .item strong{font-size:12px}
+ .signals h2{font-size:15px}.signals .link{font-size:11px}
+ #status{font-size:10px}#vvalue{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#gate{display:grid;min-height:100dvh;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 30%,#18304c,transparent 55%)}
+.gatebox{min-width:min(360px,92vw);max-width:440px;padding:35px}
+.gatebox h1{margin-top:30px}
+.gatebox p{font-size:15px;color:var(--muted);margin:14px 0}
+.hubgrid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(345px,1fr);gap:var(--g)}
+.streamcard{padding:0;overflow:hidden;display:flex;flex-direction:column;background:#0d192c}
+.viewport{position:relative;overflow:hidden;min-height:408px;flex:1}
+#space{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#space:active{cursor:grabbing}
+.hud,#freeze{position:absolute;top:15px;font-size:12px}
+.hud{left:18px;display:flex;align-items:center;gap:8px;color:#c1d9fa;height:31px;pointer-events:none}
+#freeze{right:15px;min-height:30px;background:#0f1f34bd}
+.pulseico{background:var(--sky);height:10px;width:13px;clip-path:polygon(0 40%,24% 40%,38% 0,58% 70%,72% 21%,80% 42%,100% 42%,100% 59%,74% 59%,60% 100%,38% 35%,32% 56%,0% 56%)}
+.marker{position:absolute;left:0;top:0;display:grid;gap:1px;text-align:center;padding:4px 9px;border-radius:10px;text-shadow:0 1px 5px #07111f;background:#0b1528aa;border:1px solid #6f9fb328}
+.marker:hover,.marker:focus-visible{background:#1b3655}
+.marker b{font:650 15px var(--display);line-height:1.13}
+#nodeBTC b,.gold{color:#ffb661}#nodeETH b,.iris{color:#a7afff}#nodeSOL b,.aqua{color:#54f6cf}
+.marker span{font:12px var(--mono);letter-spacing:-.03em}
+.belowspace{padding:16px 21px 17px;border-top:1px solid var(--stroke)}
+.belowspace strong{font-weight:550}
+.flowbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:10px 0}
+.flowbars>div{font:12px var(--mono);display:grid;gap:8px}
+.flowbars .track{height:3px;margin:0}
+.flowbars .track>span{background:currentColor;transition:width .5s}
+#tape{font-size:11px;min-height:18px;line-height:1.7}
+#conn{font-size:13px;color:var(--muted)}
+.focus{display:flex;flex-direction:column;background:linear-gradient(145deg,#172844,#101c2f 80%)}
+.picker{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:18px 0 20px;gap:8px}
+.picker select{background:#0b172a;padding:8px 10px;flex:1;color:#c2e9ff;font-weight:600;max-width:215px}
+#summary .price{margin:5px 0 6px}
+#summary .line2{margin-bottom:17px}
+#summary .kv{margin:9px 0}
+#why{border-top:1px solid #2c3c54;margin-top:8px;padding:18px 0}
+#why h3{display:flex;align-items:center;gap:8px;font-size:18px}
+#why p,.boxnote{color:#bccde2;line-height:1.55;font-size:14px;margin:8px 0}
+.when{margin-top:auto}
+#track{transition:width 1s linear}
+.quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g)}
+.quicktile{display:block;text-align:left;white-space:normal;padding:17px 19px}
+.quicktile h3{font-size:15px;letter-spacing:-.02em}
+.quicktile .result{font:600 23px var(--display);letter-spacing:-.045em;margin:8px 0 3px}
+.quicktile:hover,.quicktile.chosen{background:#162740;border-color:#5283a8}
+.quicktile .caption{display:block}
+.liveevents,.logcard{margin-top:var(--g)}
+.liveevents .card{min-height:0}
+#timeline,#guardrails,#decisionLog{margin-top:15px}
+.timeevent{display:grid;grid-template-columns:75px auto;gap:15px;border-top:1px solid var(--stroke);padding:11px 0;align-items:baseline;font-size:13px}
+.timeevent strong{font-weight:550}
+.strategygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g);margin-top:var(--g)}
+#strategyRows h2{justify-content:space-between}
+#strategyRows .muted{margin:10px 0 16px}
+#guardrails .kv{margin:13px 0}
+#decisionLog{max-height:430px;overflow:auto}
+#decisionLog .timeevent{grid-template-columns:66px 1fr}
+#conn .mono{color:#b4cfdf}
+.labplot{position:relative;height:235px;margin:12px 0}
+.labplot>svg{position:absolute;inset:0}
+.metricgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#syncAlert{margin-bottom:10px}
+#hub .titleline .link{margin-left:auto}
+.legendItem{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+#hub .sub{font-size:13px}
+@media(max-width:1100px){
+ .hubgrid{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr)}.quicktile{padding:14px}
+ .viewport{min-height:380px}
+ .bar{gap:26px}nav{gap:23px}
+}
+@media(max-width:920px){
+ .hubgrid{grid-template-columns:1fr}.viewport{min-height:390px}
+ .quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bar{gap:14px}nav{gap:15px}
+}
+@media(max-width:860px){.bar{gap:2px}nav{gap:0}}
+@media(max-width:650px){
+ .viewport{min-height:352px}.belowspace{padding:12px 15px}
+ .hud,#freeze{top:8px;font-size:11px}#freeze{right:9px;padding:5px 9px;min-height:30px}.hud{left:12px}
+ .marker{padding:4px 6px;gap:1px}
+ .marker span{font-size:11px}.marker b{font-size:13px}
+ .flowbars{gap:13px}.flowbars>div{font-size:11px}.belowspace strong{font-size:13px}.belowspace .link{font-size:11px}
+ #conn{gap:6px;font-size:11px}.livehead{gap:6px}
+ .strategygrid{grid-template-columns:1fr}
+ .metricgrid{grid-template-columns:1fr 1fr}
+ .picker{margin:11px 0 14px}
+ .quicktile h3{font-size:14px}.quicktile{padding:13px}
+ .quicktile .result{font-size:20px;line-height:1.2}
+ .quicktile .caption{font-size:11px}
+ #summary .flex.line2{margin-bottom:12px}
+ #why{padding:13px 0}#why h3{font-size:16px}
+ .timeevent{gap:8px;grid-template-columns:64px 1fr}
+ #tape{font:11px -apple-system,sans-serif;line-height:1.5}
+ nav button{gap:4px}nav button svg{width:15px}
+ #compare .pageTitle{align-content:center;gap:5px}
+ #compare .pageTitle .end{margin:0}
+ #hub .titleline .link{font-size:12px}
+}
+@media(max-width:410px){.viewport{min-height:312px}nav button i{display:none}.marker span{font-size:10px}.quicktile h3{font-size:13px}.livehead .mono{display:none}}
+@media(max-width:355px){.viewport{min-height:285px}.flowbars{gap:7px}.flowbars>div{font-size:10px}.picker select{font-size:12px;max-width:152px}.quicktile{padding:10px}}
+
+.spaceControls{display:flex;align-items:center;justify-content:space-between;padding:12px 17px 0;background:#091124}
+.spaceControls .hud,.spaceControls #freeze{position:static}
+.tradingGuide{float:right;position:relative;z-index:2;margin:23px 0 0 18px;font-size:13px;color:var(--sky);height:28px}
+#hub .titleline:first-of-type{overflow:hidden}
+@media(min-width:650px){.viewport{min-height:386px}}
+@media(max-width:850px){.tradingGuide{margin-top:16px;font-size:12px}.livehead .hint{display:none}}
+@media(max-width:650px){.tradingGuide{float:none;width:100%;margin:12px 0 0 0;background:#14243a;border-radius:10px;padding:8px 10px;height:auto;justify-content:flex-start}.tradingGuide i:last-child{margin-left:auto}.livehead{min-height:48px}.spaceControls{padding:9px 12px 0}.viewport{min-height:clamp(282px,80vw,348px)}}
+.guideSteps{padding-left:22px;line-height:1.55;color:#c1d0e3}
+.guideSteps li{padding-left:5px;margin:12px 0}
+.guideSteps li::marker{font-weight:bold;color:var(--sky)}
+details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:550}
+#modalBox>.flex.split{position:sticky;z-index:3;top:-25px;background:#111c2ef5;margin:-5px -5px 0;padding:10px 5px}
+@media(max-width:650px){#modalBox>.flex.split{top:-18px}}
+
+#market .grid{grid-template-columns:1fr}#market .plot{min-height:320px} @media(max-width:600px){#market .plot{min-height:225px}}
+</style>
+</head>
+<body>
+<div id="gate">
+ <div class="gatebox card"><div class="logo"><span class="sky">◌</span> Orbit</div><h1 id="gateTitle">Načítám přenos</h1><p id="gateText">Ověřuji odkaz k osobní simulaci.</p><button class="secondary" id="retry" hidden>Načíst znovu</button></div>
+</div>
+<div id="application" hidden>
+<header><div class="bar wrap">
+<div class="logo"><svg width="37" height="37" viewBox="-2 -2 44 44" aria-hidden="true"><g fill="none" stroke-width="3.3" transform="rotate(-37 20 20)"><ellipse cx="20" cy="20" rx="20" ry="10" stroke="#73ceff"/><ellipse cx="20" cy="20" rx="10" ry="19" stroke="#ac94ff"/></g><circle cx="20" cy="20" r="4" fill="#eaf1fa"/></svg>Orbit</div>
+<nav id="nav" aria-label="Hlavní navigace">
+<button data-go="hub"><i data-icon="pulse"></i>Přehled</button>
+<button data-go="compare"><i data-icon="scan"></i>Strategie</button>
+<button data-go="market"><i data-icon="line"></i>Grafy</button>
+<button data-go="test"><i data-icon="history"></i>Test 90 dní</button>
+</nav>
+<div class="end flex"><button class="safe" data-act="help"><i data-icon="shield"></i>Pouze simulace</button>
+<button class="mini" title="Jak to funguje" aria-label="Jak to funguje" data-act="help"><i data-icon="help"></i></button></div>
+</div></header>
+<main class="wrap">
+<div id="warn" role="status" hidden></div>
+<div id="syncAlert" class="notice" hidden></div>
+<section id="hub">
+<button class="tradingGuide" data-act="tradeGuide"><i data-icon="shield"></i> Můžu s botem obchodovat? <i data-icon="right"></i></button>
+ <div class="titleline livehead"><h1 id="heroTitle">Živý přenos</h1><div id="clockCaption" class="muted hint"></div><div id="conn" class="end flex"></div></div>
+ <div class="hubgrid">
+ <article class="card streamcard">
+ <div class="spaceControls">  <div class="hud"><span class="pulseico"></span><span id="traffic">Připojuji ceny</span></div>
+  <button class="secondary small" id="freeze">Zastavit 3D</button>
+</div>
+ <div class="viewport" id="viewport"><canvas id="space" role="img" aria-label="Tři prostorové proudy kotací z Coinbase"></canvas>
+  <button class="marker" id="nodeBTC" data-market="BTC"><b>BTC</b><span id="nodepriceBTC">—</span></button>
+  <button class="marker" id="nodeETH" data-market="ETH"><b>ETH</b><span id="nodepriceETH">—</span></button>
+  <button class="marker" id="nodeSOL" data-market="SOL"><b>SOL</b><span id="nodepriceSOL">—</span></button>
+ </div>
+ <div class="belowspace">
+ <div class="flex split"><strong id="headFlow">Co právě přichází</strong><button class="link" data-act="flow">Jak číst 3D <i data-icon="help"></i></button></div>
+ <div class="flowbars" id="flowbars"></div>
+ <div id="tape" class="mono muted"></div>
+ </div></article>
+ <article class="card focus">
+  <div class="flex split wraprow"><h2>Jak si stojí bot</h2><button class="link" data-go="compare">Srovnat <i data-icon="arrow"></i></button></div>
+  <label class="picker"><span class="caption">Vybraná strategie</span><select id="pick" aria-label="Vybraná strategie"></select></label>
+  <div id="summary"></div>
+  <div id="why"></div>
+  <div class="when"><div class="flex split"><span id="elapsed" class="muted"></span><strong id="timer" class="mono"></strong></div><div class="track"><span id="track"></span></div><div class="flex split caption"><span>12:42:11</span><span>15:42:11</span></div></div>
+ </article>
+ </div>
+ <div id="quick"></div>
+ <div class="grid loggrid liveevents"><article class="card"><div class="flex split"><h2>Co bot udělal</h2><button class="link" data-go="compare">Všechny strategie <i data-icon="arrow"></i></button></div><div id="timeline"></div></article>
+ <article class="card"><h2>Pravidla testu</h2><div id="guardrails"></div><button class="link" data-act="help">Jak se počítá výsledek <i data-icon="right"></i></button></article></div>
+</section>
+<section id="compare" hidden>
+ <div class="titleline pageTitle"><h1>Porovnání strategií</h1><div class="muted end">Každá začala s 500 USD</div></div>
+ <div id="comparison"></div><div id="strategyRows"></div>
+ <div class="card logcard"><h2>Rozhodnutí po pěti minutách</h2><div id="decisionLog"></div></div>
+</section>
+<section id="market">
+<div class="titleline"><h1>Grafy cen</h1><span class="muted hint">Změna za 24 h</span><div class="end flex" id="status"></div></div>
+<div class="markets" id="markets"></div>
+<div class="grid">
+<article class="card bigchart">
+<div class="flex split charthead"><div class="flex" id="asset"></div>
+<div class="flex charttools"><div class="group" id="ranges"></div><div class="group" id="modes"></div></div></div>
+<div class="flex wraprow" id="quote"></div>
+<div class="legend"><label class="flex"><input type="checkbox" id="vwap" checked><span class="sample violet"></span>VWAP 4 h</label><span id="vvalue"></span><span class="end" id="barstamp"></span></div>
+<div class="plot" id="chart" role="img" aria-label="Vývoj ceny a objem obchodů"></div>
+<div class="chartfoot" id="micro"></div>
+</article>
+<article class="card signals"><div class="caption" style="margin-bottom:14px">Podmínky strategie návratu nad VWAP</div>
+<div class="flex split"><h2><i data-icon="scan"></i>Vstupní signály</h2><button class="link" data-act="help">Jak bot vybírá <i data-icon="arrow"></i></button></div>
+<div class="muted" id="signaltime"></div>
+<div id="watch"></div>
+</article>
+<article class="card risk" hidden>
+<div class="flex split"><h2><i data-icon="shield"></i>Ochrana kapitálu</h2><button class="mini" title="Pravidla simulace" aria-label="Pravidla simulace" data-act="help"><i data-icon="info"></i></button></div>
+<div id="bounds"></div>
+</article>
+</div>
+</section>
+<section id="test" hidden>
+<div class="titleline pageTitle"><h1>Zpětný test</h1><div id="period" class="group end"></div></div>
+<div class="controls">
+<div class="flex"><span>Virtuální start</span><div class="group" id="testBudget"></div></div>
+<label class="flex">Náklady <select id="costs"><option value="base">Základní model</option><option value="stress">Vyšší skluz ceny</option><option value="free">Bez nákladů</option></select></label>
+<div class="end muted" id="window"></div>
+</div>
+<div id="history"></div>
+</section>
+<section id="journal" hidden>
+<div class="titleline pageTitle"><h1>Deník simulace</h1><button class="secondary end small" data-act="exportLive"><i data-icon="download"></i>CSV</button></div>
+<div id="logs"></div>
+</section>
+<footer><span>Orbit &nbsp;·&nbsp; Osobní simulátor &nbsp;·&nbsp; <button class="link" data-act="help">Jak to funguje</button></span><span>Tržní data Coinbase &nbsp; · &nbsp; Čas v Praze</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalHeading"><div id="modalBox"></div></dialog>
+</div><script>'use strict';
+
+const up='#48e0b6',down='#ff7e91',violet='#ac94ff',sky='#73ceff'
+const n=(x,d=2)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\u00a0/g,' ')
+const pct=x=>(x>0?'+':'')+n(x*100)+' %'
+const dateCz=(t,day=false,seconds=false)=>new Date(t*1000).toLocaleString('cs-CZ',{timeZone:'Europe/Prague',...(day?{day:'numeric',month:'numeric'}:{}),hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})})
+function vwap(a,i=a.length-1,span=48){
+ if(i<span-1)return null
+ let v=0,p=0
+ for(let j=i-span+1;j<=i;j++){let [,l,h,,c,q]=a[j];v+=q;p+=(l+h+c)/3*q}
+ return v?p/v:null
+}
+function linePath(y,x=i=>i){return y.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+v.toFixed(2)).join('')}
+function chartHTML(a,count,w,h,sticks=false,showV=true,orders=[],digits=2,live=null){
+ const data=a.slice(-count),clip=a.length-data.length
+ if(!data.length)return ''
+ const sma=data.map((r,i)=>vwap(a,clip+i)??r[4])
+ const hi=Math.max(live??-Infinity,...data.map(x=>x[2]),...(showV?sma:[])),lo=Math.min(live??Infinity,...data.map(x=>x[1]),...(showV?sma:[]))
+ const gap=live?12:0,dx=(w-(w<480?75:91)-gap)/(data.length-1||1),X=i=>8+dx*i,right=w-(w<480?67:83),top=21,H=h-90
+ const Y=v=>top+H*(hi-v)/(hi-lo||1), maxV=Math.max(1,...data.map(r=>r[5]))
+ const price=live??data.at(-1)[4],col=price<data[0][3]?down:up, path=linePath(data.map(r=>Y(r[4])),X)
+ const grid=Array.from({length:5},(_,i)=>{let y=top+H*i/4;return '<path d="M5 '+y+'H'+right+'" stroke="#253446" stroke-dasharray="3 4"/><text opacity="'+(Math.abs(y-Y(price))<19?0:1)+'" x="'+(w-3)+'" y="'+(y+4)+'" text-anchor="end">'+n(hi-(hi-lo)*i/4,digits)+'</text>'}).join('')
+ const body=data.map(([t,l,hh,o,c,v],i)=>{
+ const x=X(i),q=c>=o?up:down,b=Math.max(.65,dx*.66)
+ return '<rect x="'+(x-b/2)+'" y="'+(h-28-32*v/maxV)+'" width="'+b+'" height="'+(32*v/maxV)+'" rx="0.5" fill="'+q+'" opacity=".42"/>'+
+ (sticks?'<path stroke="'+q+'" d="M'+x+' '+Y(l)+'V'+Y(hh)+'"/><rect x="'+(x-b/2)+'" y="'+Y(Math.max(o,c))+'" width="'+b+'" height="'+Math.max(1,Math.abs(Y(o)-Y(c)))+'" rx=".5" fill="'+q+'"/>':'')
+ }).join('')
+ let axis='',prev=-100
+ data.forEach((r,i)=>{if(r[0]%(count>150?14400:3600)===0&&X(i)-prev>48&&X(i)>20){prev=X(i);axis+='<text x="'+prev+'" y="'+(h-6)+'" text-anchor="middle">'+dateCz(r[0])+'</text>'}})
+ const priceY=Y(price)
+ const dots=orders.map(o=>{let i=data.findIndex(r=>r[0]<=o.t&&r[0]+300>o.t);if(i<0)return '';let isBuy=o.side==='buy',cy=Y(data[i][isBuy?1:2])+(isBuy?13:-13);return '<circle cx="'+Math.min(X(i),right-8)+'" cy="'+cy+'" r="7" stroke="#111b29" fill="'+(isBuy?up:down)+'"/><text x="'+Math.min(X(i),right-8)+'" y="'+(cy+3)+'" style="fill:#0a1322;font-size:9px" text-anchor="middle">'+(isBuy?'N':'P')+'</text>'}).join('')
+ return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" style="display:block;font:11px Menlo,monospace;fill:#91a5bd"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+col+'" stop-opacity=".22"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+grid+
+ (sticks?'':'<path d="'+path+' L'+X(data.length-1)+' '+(h-29)+'H8Z" fill="url(#wash)"/><path d="'+path+'" stroke-linejoin="round" fill="none" stroke="'+col+'" stroke-width="2.2"/>')+
+ (showV?'<path d="'+linePath(sma.map(Y),X)+'" stroke="'+violet+'" fill="none" stroke-width="1.85"/>':'')+body+axis+dots+
+ (live?'<path d="M'+X(data.length-1)+' '+Y(data.at(-1)[4])+'L'+right+' '+priceY+'" stroke="'+col+'" fill="none" stroke-width="1.8" stroke-dasharray="2 2"/>':'')+
+ '<path d="M5 '+priceY+'H'+right+'" stroke="'+col+'" stroke-dasharray="4 5" opacity=".6"/><rect x="'+(right+2)+'" y="'+(priceY-11)+'" width="'+(w-right-2)+'" height="22" rx="5" fill="'+col+'"/><text style="fill:#081823;font-weight:bold;font-size:'+(w<480?10:11)+'px" x="'+(w-(w-right-2)/2)+'" y="'+(priceY+4)+'" text-anchor="middle">'+n(price,digits)+'</text><circle cx="'+right+'" cy="'+priceY+'" r="9" fill="'+col+'" opacity=".15"/><circle cx="'+right+'" cy="'+priceY+'" r="4" fill="'+col+'"/></svg>'
+}
+
+/* Orbit — jediná pravidla pro historický i průběžný test.
+   Coinbase [začátek UTC v s, low, high, open, close, objem]. */
+const coins=['BTC','ETH','SOL']
+const rules=Object.freeze({fee:.006,slip:.0005,drop:.008,volume:1.2,risk:.005,cap:.10,
+  stop:.08,trail:.015,trigger:.03,maxAge:86400,cool:3600,dayRisk:.01,maxSpread:.0015})
+const dayOf=t=>Math.floor(t/86400)
+const barOf=t=>Math.floor(t/300)*300
+const reasons={buy:'Návrat nad VWAP',stop:'Stop-loss',trail:'Posuvný stop',day:'Denní limit',time:'Po 24 hodinách',end:'Konec testu',manual:'Ruční uzavření'}
+function checkRow(row){
+ if(!Array.isArray(row)||row.length!==6||!row.every(x=>Number.isFinite(x)&&x>0))return false
+ const [t,l,h,o,c]=row
+ return t%300===0&&l<=Math.min(o,c)&&h>=Math.max(o,c)
+}
+function contiguous(a,finish,min=49){
+ return Array.isArray(a)&&a.length>=min&&a.at(-1)[0]===finish-300&&
+ a.every((r,i)=>checkRow(r)&&(!i||r[0]===a[i-1][0]+300))
+}
+function signal(a,i=a.length-1){
+ if(i<48)return null
+ const v=vwap(a,i),last=vwap(a,i-1),c=a[i][4],prior=a[i-1][4]
+ let high=0,avg=0
+ for(let j=i-20;j<i;j++){
+   if(j>=i-12)high=Math.max(high,a[j][2])
+   avg+=a[j][5]/20
+ }
+ const drop=1-prior/high,cross=prior<=last&&c>v,vol=a[i][5]/avg
+ return {v,drop,cross,vol,c,t:a[i][0]+300,ok:drop>=rules.drop&&cross&&vol>=rules.volume}
+}
+function strongest(report){
+ return coins.filter(k=>report[k]?.ok).sort((a,b)=>report[b].vol-report[a].vol)[0]
+}
+function wallet(start,t,fee=rules.fee,slip=rules.slip){
+ return {start,cash:start,created:t,day:dayOf(t),dayOpen:start,lastValue:start,peak:start,draw:0,
+  locked:false,until:0,pos:null,trades:[],fees:0,slippage:0,fee,slip}
+}
+function liquidation(w,ref){
+ return w.pos?w.cash+w.pos.qty*ref*(1-w.slip)*(1-w.fee):w.cash
+}
+function rollover(w,t){
+ if(dayOf(t)>w.day){
+  w.day=dayOf(t);w.dayOpen=w.lastValue;w.locked=false
+ }
+}
+function mark(w,ref){
+ const val=liquidation(w,ref)
+ w.peak=Math.max(w.peak,val)
+ w.draw=Math.max(w.draw,1-val/w.peak)
+ w.lastValue=val
+ if(val<=w.dayOpen*(1-rules.dayRisk)+1e-8)w.locked=true
+ return val
+}
+function sizeFor(w){
+ if(w.pos||w.locked)return 0
+ const risk=Math.min(w.cash*rules.risk,w.cash-w.dayOpen*(1-rules.dayRisk))
+ const loss=1-(1-rules.stop)*(1-w.slip)*(1-w.fee)/(1+w.fee)
+ return Math.max(0,Math.min(w.cash*rules.cap,risk/loss))
+}
+function enter(w,sym,t,ref,info){
+ rollover(w,t)
+ const budget=sizeFor(w)
+ if(!coins.includes(sym)||!(ref>0&&Number.isFinite(ref))||budget<1||t<w.until||!info?.ok||info.t>t||info.t<t-60)return false
+ const fill=ref*(1+w.slip),nominal=budget/(1+w.fee),qty=nominal/fill,fee=nominal*w.fee
+ w.cash-=budget;w.fees+=fee;w.slippage+=qty*(fill-ref)
+ w.pos={sym,t,entry:fill,qty,budget,stop:fill*(1-rules.stop),top:fill}
+ w.trades.push({t,sym,side:'buy',why:'buy',ref,fill,qty,fee,slip:qty*(fill-ref),amount:budget,pnl:null,cash:w.cash,signal:info})
+ mark(w,ref)
+ return true
+}
+function exit(w,t,ref,why){
+ if(!w.pos||!Number.isFinite(ref)||ref<=0||t<w.pos.t)return false
+ const {sym,qty,budget,entry}=w.pos
+ const fill=ref*(1-w.slip),fee=fill*qty*w.fee,total=qty*fill-fee
+ w.cash+=total;w.fees+=fee;w.slippage+=qty*(ref-fill)
+ w.trades.push({t,sym,side:'sell',why,ref,fill,qty,fee,slip:qty*(ref-fill),amount:total,pnl:total-budget,cash:w.cash,entry})
+ w.pos=null;w.until=t+rules.cool
+ mark(w)
+ return true
+}
+function barrier(w){
+ const p=w.pos
+ const daily=(w.dayOpen*(1-rules.dayRisk)-w.cash)/((1-w.slip)*(1-w.fee)*p.qty)
+ return daily>p.stop+1e-8?{value:daily,why:'day'}:{value:p.stop,why:p.stop>p.entry?'trail':'stop'}
+}
+function raiseStop(p,high){
+ p.top=Math.max(p.top,high)
+ if(p.top>=p.entry*(1+rules.trigger))p.stop=Math.max(p.stop,p.top*(1-rules.trail))
+}
+function onPrice(w,t,bid){
+ if(!w.pos||!Number.isFinite(bid)||bid<=0||t<w.pos.t)return false
+ rollover(w,t)
+ const b=barrier(w)
+ if(bid<=b.value)return exit(w,t,bid,b.why)
+ if(t-w.pos.t>=rules.maxAge)return exit(w,t,bid,'time')
+ raiseStop(w.pos,bid)
+ mark(w,bid)
+ return false
+}
+// Stops active at bar open apply first. A new trailing level is active only on the next bar.
+function onBar(w,row){
+ const [t,lo,hi,o,c]=row,b=barrier(w)
+ if(o<=b.value)return exit(w,t,o,b.why)
+ if(t-w.pos.t>=rules.maxAge)return exit(w,t,o,'time')
+ if(lo<=b.value)return exit(w,t,b.value,b.why)
+ raiseStop(w.pos,hi)
+ mark(w,c)
+}
+function replay(all,days,start=500,fee=rules.fee,slip=rules.slip,endIndex=all.BTC.length){
+ const begin=endIndex-days*288
+ if(!Number.isInteger(begin)||begin<49||endIndex>all.BTC.length||days<1)throw Error('Chybí zahřívací data.')
+ const t0=all.BTC[begin][0],w=wallet(start,t0,fee,slip)
+ const curve=[{t:t0,v:start,hold:start}],daily=[],stake=sizeFor(w)
+ let setups=0,opportunities=0,previous=start
+ const first=all.BTC[begin][3],holdQty=stake/((1+fee)*first*(1+slip))
+ for(let i=begin;i<endIndex;i++){
+  const t=all.BTC[i][0]
+  rollover(w,t)
+  const report=Object.fromEntries(coins.map(k=>[k,signal(all[k],i-1)]))
+  const sym=strongest(report)
+  if(sym){setups+=coins.filter(k=>report[k].ok).length;opportunities++}
+  if(!w.pos&&sym)enter(w,sym,t,all[sym][i][3],report[sym])
+  if(w.pos)onBar(w,all[w.pos.sym][i])
+  if(i===endIndex-1&&w.pos)exit(w,t+300,all[w.pos.sym][i][4],'end')
+  const hold=start-stake+holdQty*all.BTC[i][4]*(1-fee)*(1-slip)
+  curve.push({t:t+300,v:w.lastValue,hold})
+  if((i-begin+1)%288===0){daily.push({t:t+300,v:w.lastValue-previous});previous=w.lastValue}
+ }
+ const closed=w.trades.filter(x=>x.side==='sell'),wins=closed.filter(x=>x.pnl>0)
+ const net=w.cash-start,gross=net+w.fees+w.slippage
+ return {w,curve,daily,days,closed,wins:wins.length,setups,opportunities,net,gross,stake,passive:curve.at(-1).hold-start}
+}
+
+/* Veškerá síťová komunikace. Žádné účty, heslo, vklady ani pokyny. */
+const epoch=()=>Math.floor(Date.now()/1000)
+const matches=(sym)=>coins.includes(sym)
+const byCoin=fn=>Object.fromEntries(coins.map(k=>[k,fn(k)]))
+const iso=t=>new Date(t*1000).toISOString().slice(0,19)+'Z'
+const validQuote=(q,t)=>q&&q.at<=t+2&&q.at>=t-20&&q.bid>0&&q.ask>=q.bid&&q.price>0&&
+  [q.bid,q.ask,q.price,q.at].every(Number.isFinite)
+function parseQuote(m,source){
+ const at=Math.floor(Date.parse(m.time)/1000)
+ return {size:Number(m.last_size??m.size),id:Number(m.trade_id),bid:Number(m.best_bid??m.bid),ask:Number(m.best_ask??m.ask),price:Number(m.price),at,source}
+}
+async function publicData(sym,kind,lo,hi){
+ if(!matches(sym)||!['candles','ticker'].includes(kind))throw Error('Nepovolený zdroj')
+ const params=kind==='candles'?'?granularity=300&start='+iso(lo)+'&end='+iso(hi-1):''
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10500)
+ try{
+  const r=await fetch('https://api.exchange.coinbase.com/products/'+sym+'-USD/'+kind+params,
+    {method:'GET',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal})
+  if(!r.ok)throw Error('Coinbase HTTP '+r.status)
+  return await r.json()
+ }finally{clearTimeout(timeout)}
+}
+async function candles(sym,lo,hi){
+ const arr=await publicData(sym,'candles',lo,hi)
+ if(!Array.isArray(arr))throw Error('Chybí svíčky')
+ const a=arr.filter(r=>r[0]>=lo&&r[0]<hi).sort((a,b)=>a[0]-b[0])
+ if(a.length!==(hi-lo)/300||!contiguous(a,hi,a.length))throw Error('Nesouvislá data pro '+sym)
+ return a
+}
+async function loadBars(sym,prev,end){
+ const start=end-336*300
+ let a=prev.filter(r=>r[0]>=start&&r[0]<end)
+ if(a.length&&a[0][0]!==start)a=[]
+ let from=a.length?a.at(-1)[0]+300:start
+ while(from<end){
+  const next=Math.min(end,from+288*300)
+  a=a.concat(await candles(sym,from,next))
+  from=next
+ }
+ if(!contiguous(a,end,336))throw Error('Nesouvislá řada')
+ return a
+}
+function marketFeed(onQuote,onBars,onFault){
+ let ws,off=false,lastSocket=0,wsDelay=2,retryAt=0,refreshAt=0,loading=false
+ const refreshing=new Set(),restAt=byCoin(()=>0),wsAt=byCoin(()=>0)
+ let cache=byCoin(()=>[])
+ function accept(sym,data,stream){
+  const t=epoch(),q=parseQuote(data,stream?'stream':'rest')
+  if(!validQuote(q,t))return
+  if(stream)wsAt[sym]=t
+  onQuote(sym,q)
+ }
+ function openSocket(){
+  if(off||ws||epoch()<retryAt)return
+  lastSocket=epoch()
+  try{
+   const socket=new WebSocket('wss://ws-feed.exchange.coinbase.com')
+   ws=socket
+   socket.onopen=()=>{if(ws===socket)socket.send(JSON.stringify({type:'subscribe',product_ids:coins.map(k=>k+'-USD'),channels:['ticker','heartbeat']}))}
+   socket.onmessage=event=>{
+    if(ws!==socket||off)return
+    let m
+    try{m=JSON.parse(event.data)}catch{return}
+    if(!['ticker','heartbeat'].includes(m.type))return
+    const k=coins.find(s=>m.product_id===s+'-USD')
+    if(!k)return
+    lastSocket=epoch();wsDelay=2
+    if(m.type==='ticker')accept(k,m,true)
+   }
+   socket.onclose=()=>{if(ws===socket){ws=null;retryAt=epoch()+wsDelay;wsDelay=Math.min(60,wsDelay*2)}}
+   socket.onerror=()=>socket.close()
+  }catch{ws=null;retryAt=epoch()+30}
+ }
+ async function refresh(t){
+  // Let the exchange finish the last complete interval. Never use an in-progress bar.
+  const end=barOf(t-8)
+  if(loading||t<refreshAt||cache.BTC.at(-1)?.[0]===end-300)return
+  loading=true
+  try{
+   const arr=await Promise.all(coins.map(s=>loadBars(s,cache[s],end)))
+   if(off)return
+   cache=byCoin(k=>arr[coins.indexOf(k)])
+   onBars(cache,end)
+  }catch(e){refreshAt=epoch()+15;onFault('Čekám na úplné pětiminutové svíčky.')}
+  finally{loading=false}
+ }
+ async function poll(sym,t){
+  if(refreshing.has(sym)||t<restAt[sym]||t-wsAt[sym]<10)return
+  refreshing.add(sym);restAt[sym]=t+7
+  try{const data=await publicData(sym,'ticker');if(!off)accept(sym,data,false)}
+  catch{restAt[sym]=epoch()+15}
+  finally{refreshing.delete(sym)}
+ }
+ function tick(){
+  const t=epoch()
+  if(ws&&t-lastSocket>16){const stale=ws;ws=null;stale.close();retryAt=t+2}
+  openSocket();refresh(t)
+  for(const s of coins)poll(s,t)
+ }
+ const interval=setInterval(tick,1000);tick()
+ return ()=>{off=true;clearInterval(interval);if(ws)ws.close()}
+}
+
+const eventText={
+ start:'Začátek virtuálního účtu',busy:'Bot už drží pozici',none:'Bez vstupního signálu',cool:'Hodinová pauza po prodeji',
+ limit:'Dosažen denní limit',miss:'Bez čerstvé ceny nebo úplných dat',jump:'Cena se od signálu změnila o více než 0,5 %',
+ high:'Rozpětí cen přesáhlo 0,15 %',enter:'Simulovaný nákup',sell:'Simulovaný prodej',paused:'Vstupy pozastaveny',
+ resume:'Vstupy obnoveny',gap:'Přerušení sledování. Vynechané vstupy se nedoplňují.',low:'Zbývá příliš malý denní rozpočet',old:'Starší signál vynechán'
+}
+function note(session,t,code,sym='',why=''){
+ session.events.unshift({t,code,sym,why})
+ session.events.length=Math.min(500,session.events.length)
+}
+function newSession(cash,t){
+ const s={w:wallet(cash,t),paused:false,checked:barOf(t),seen:t,events:[]}
+ note(s,t,'start')
+ return s
+}
+function liveDecision(s,report,quotes,end,t){
+ const w=s.w
+ if(end<=s.checked)return null
+ rollover(w,t)
+ const sym=strongest(report)
+ const finish=(code)=>{s.checked=end;note(s,t,code,sym);return code}
+ if(t<end||end%300)return null
+ if(t-end>60)return finish('miss')
+ if(!coins.every(k=>report[k]?.t===end))return null
+ if(w.pos)return finish('busy')
+ if(s.paused)return finish('paused')
+ if(w.locked)return finish('limit')
+ if(t<w.until)return finish('cool')
+ if(!sym)return finish('none')
+ if(!coins.every(k=>validQuote(quotes[k],t))||quotes[sym].at<end)return null
+ const q=quotes[sym]
+ if((q.ask-q.bid)/q.bid>rules.maxSpread)return finish('high')
+ if(Math.abs(q.ask/report[sym].c-1)>.005)return finish('jump')
+ if(!enter(w,sym,t,q.ask,report[sym]))return finish('low')
+ return finish('enter')
+}
+function liveExit(s,sym,q,t,manually=false){
+ const w=s.w
+ if(!w.pos||w.pos.sym!==sym||!validQuote(q,t)||q.at<w.pos.t)return false
+ if(manually?exit(w,t,q.bid,'manual'):onPrice(w,t,q.bid)){
+  note(s,t,'sell',sym,w.trades.at(-1).why)
+  return true
+ }
+ return false
+}
+function resumeSession(s,t){
+ if(t-s.seen>30)note(s,t,'gap')
+ // Never simulate a purchase from before the browser opened or while asleep.
+ s.checked=Math.max(s.checked,barOf(t))
+ s.seen=t
+}
+function sessionValid(s){
+ const w=s?.w
+ const num=x=>Number.isFinite(x)&&x>=0
+ return w&&[200,500].includes(w.start)&&w.fee===rules.fee&&w.slip===rules.slip&&
+ [w.created,w.day,w.dayOpen,w.lastValue,w.peak,w.draw,w.cash,w.fees,w.slippage,w.until,s.checked,s.seen].every(num)&&
+ typeof s.paused==='boolean'&&typeof w.locked==='boolean'&&Array.isArray(s.events)&&s.events.every(e=>
+ num(e.t)&&Object.hasOwn(eventText,e.code)&&(!e.sym||matches(e.sym))&&(!e.why||Object.hasOwn(reasons,e.why)))&&
+ (!w.pos||matches(w.pos.sym)&&[w.pos.t,w.pos.entry,w.pos.qty,w.pos.budget,w.pos.stop,w.pos.top].every(num))&&
+ Array.isArray(w.trades)&&w.trades.every(r=>matches(r.sym)&&['buy','sell'].includes(r.side)&&Object.hasOwn(reasons,r.why)&&
+ [r.t,r.ref,r.fill,r.qty,r.fee,r.slip,r.amount,r.cash].every(num)&&(r.pnl===null||Number.isFinite(r.pnl)))
+}
+
+const $=id=>document.getElementById(id)
+const html=(id,s)=>{if($(id).innerHTML!==s)$(id).innerHTML=s}
+const set=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s}
+const money=x=>n(x)+' $'
+const signed=(x,f=money)=>(x>0?'+':'')+f(x)
+const color=x=>x>0?'up':x<0?'down':'muted'
+const pairNames={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana'}
+const glyphs={
+ pulse:'M2 12h5l3-9 4 18 3-9h5',history:'M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v5l3 2',
+ book:'M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM4 19a2 2 0 0 1 2-2h13M8 7h7M8 11h5',
+ shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8.5 11.5l2.4 2.5 4.7-5',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.1 9a3 3 0 1 1 4.8 2.4q-1.9 1-1.9 2.6M12 17h.01',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5M12 7h.01',
+ cpu:'M7 5h10q2 0 2 2v10q0 2-2 2H7q-2 0-2-2V7q0-2 2-2M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M9 9h6v6H9z',
+ arrow:'M4 12h16M14 6l6 6-6 6',scan:'M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3M3 12h18M8 9v6M12 7v10M16 9v6',
+ download:'M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 3v12M7 10l5 5 5-5',
+ line:'M3 18l6-8 4 4 8-10',candle:'M6 3v4m-2 0h4v8H4zM6 15v5M17 3v7m-2 0h4v8h-4zM17 18v4',
+ pause:'M8 5v14M16 5v14',play:'M6 4l14 8-14 8z',edit:'M13.5 6.5l4 4M4 20l5-1L21 7l-4-4L5 15z',x:'M5 5l14 14M5 19 19 5',
+ right:'M9 5l7 7-7 7',lock:'M6 10V7a6 6 0 0 1 12 0v3M4 10h16v11H4zM12 14v3'
+}
+function icon(name,size=18){
+ return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(name==='pause'?3:1.75)+'"><path d="'+glyphs[name]+'"/></svg>'
+}
+document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))
+function coin(k){
+ const logos={
+ BTC:'<text x="12" y="19" text-anchor="middle" fill="white" font-size="21" font-family="Arial,sans-serif" font-weight="bold" transform="rotate(13 12 12)">₿</text>',
+ ETH:'<path fill="white" d="M12 1L5 12l7 4 7-4zM5 13.5L12 23l7-9.5-7 4z"/><path fill="#a2c2ff" d="M12 1v15l7-4zM12 17.5V23l7-9.5z"/><path fill="#4a56b3" opacity=".55" d="M5 12l7-3 7 3-7 4z"/>',
+ SOL:'<path fill="#52f5bf" d="M6 3h16l-4 4H2z"/><path fill="#70c2ef" d="M2 10h16l4 4H6z"/><path fill="#ae79fe" d="M6 17h16l-4 4H2z"/>'
+ }
+ return '<span class="coin '+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+logos[k]+'</svg></span>'
+}
+function spark(a){
+ const c=a.map(r=>r[4]),max=Math.max(...c),min=Math.min(...c)
+ const d=linePath(c.map(p=>32-29*(p-min)/(max-min||1)),i=>i*128/(c.length-1))
+ return '<svg viewBox="0 0 128 35" aria-hidden="true" preserveAspectRatio="none" width="100%" height="32"><path d="'+d+'" stroke="'+(c.at(-1)>=a[0][3]?up:down)+'" stroke-width="1.5" stroke-linejoin="round" fill="none"/></svg>'
+}
+function item(name,value,cls=''){return '<div class="item"><span>'+name+'</span><strong class="'+cls+'">'+value+'</strong></div>'}
+function kv(label,value,cls=''){return '<div class="kv"><span>'+label+'</span><strong class="'+cls+'">'+value+'</strong></div>'}
+function segment(id,options,current,action){
+ html(id,options.map(([key,label,desc])=>'<button data-'+action+'="'+key+'" class="'+(current===key?'on':'')+'" aria-pressed="'+(current===key)+'" '+(desc?'aria-label="'+desc+'" title="'+desc+'"':'')+'>'+label+'</button>').join(''))
+}
+let page='market',asset='BTC',range=288,sticks=false
+let bars=null,report={},barEnd=0,quotes={},failure='',session,archives=[],writable=false,ephemeral=false,lockedTab=false,damaged=false
+let liveAt=0,chartVersion='',smooth={},nextBar=0,lastPaint=0
+let feedStarted=epoch(),stopFeed=null
+const now=epoch
+function activePrice(k,t){return validQuote(quotes[k],t)}
+function ready(t){return barEnd===barOf(t-8)&&coins.every(k=>activePrice(k,t))}
+function latestRows(k){return bars?bars[k]:archive[k].slice(-336)}
+function current(k,t){return activePrice(k,t)?quotes[k].price:latestRows(k).at(-1)[4]}
+function buildWatch(){
+ html('markets',coins.map(k=>'<button data-coin="'+k+'" id="tile'+k+'" class="market">'+coin(k)+'<span><strong>'+k+'</strong><span class="usd">/ USD</span><div class="amount" id="amount'+k+'"></div></span><span class="spark"><span id="spark'+k+'"></span><span class="pct" id="pct'+k+'"></span></span></button>').join(''))
+
+}
+function quoteUI(t){
+ const ok=ready(t)
+ const allPrices=coins.every(k=>activePrice(k,t))
+ const stream=allPrices&&coins.every(k=>quotes[k].source==='stream')
+ const fresh=activePrice(asset,t)
+ const status=ok?(stream?'Živá data':'Průběžná data'):allPrices?'Čekám na svíčky':t-feedStarted<12?'Připojuji se':'Neúplná data'
+ html('status','<span class="dot '+(ok?'up':'amber')+'"></span><span>'+status+' · Coinbase</span><span class="mono hint">'+(fresh?dateCz(quotes[asset].at,false,true):'')+'</span>')
+ for(const k of coins){
+  const v=current(k,t),a=latestRows(k),p=v/a.at(-288)[3]-1
+  const el=$('tile'+k)
+  el.classList.toggle('selected',k===asset);el.setAttribute('aria-pressed',String(k===asset))
+  set('amount'+k,money(v))
+  const src=a.at(-1)[0]
+  if(smooth[k]!==src){html('spark'+k,spark(a.slice(-288)));smooth[k]=src}
+  set('pct'+k,activePrice(k,t)&&bars?pct(p):bars?'Bez ceny':'Archiv')
+  $('pct'+k).className='pct '+(activePrice(k,t)&&bars?color(p):'muted')
+ }
+ const a=latestRows(asset),v=current(asset,t),p=v/a.at(-288)[3]-1
+ html('asset',coin(asset)+'<h2>'+pairNames[asset]+'</h2><span class="mono muted">'+asset+' / USD</span>')
+ html('quote','<span class="price">'+money(v)+'</span>'+(bars&&fresh?'<span class="badge '+color(p)+'">'+pct(p)+'</span><span class="muted">za 24 h</span>':fresh?'<span class="muted">Poslední obchod</span>':'<span class="amber">Poslední uzavřená svíčka</span>'))
+ set('vvalue',$('vwap').checked?n(vwap(a)):'')
+ set('barstamp',(bars?'5 min · do ':'Archiv · ')+dateCz(a.at(-1)[0]+300,!bars||!ok))
+ const q=quotes[asset],lows=a.slice(-288).map(r=>r[1]),highs=a.slice(-288).map(r=>r[2])
+ html('micro',item('Kupující · bid',fresh?money(q.bid):'—')+item('Prodávající · ask',fresh?money(q.ask):'—')+item('Rozpětí',fresh?((q.ask-q.bid)/q.bid<.00001?'&lt; 0,001':n(100*(q.ask-q.bid)/q.bid,3))+' %':'—')+item('Min. / max. · 24 h',n(Math.min(...lows))+' / '+n(Math.max(...highs))))
+ paintChart(a)
+}
+function paintChart(a){
+ const el=$('chart'),w=el.clientWidth,h=el.clientHeight
+ if(!w||!h)return
+ const live=bars&&activePrice(asset,now())?quotes[asset].price:null
+ const version=[w,h,live,asset,range,sticks,$('vwap').checked,barEnd,session.w.trades.length].join('.')
+ if(version===chartVersion)return
+ chartVersion=version
+ segment('ranges',[[36,'3 h'],[72,'6 h'],[144,'12 h'],[288,'24 h']],range,'range')
+ segment('modes',[[false,icon('line',17),'Čárový graf'],[true,icon('candle',17),'Svíčkový graf']],sticks,'mode')
+ const a2=a.slice(-range)
+ el.innerHTML=chartHTML(a,range,w,h,sticks,$('vwap').checked,bars?[]:[],2,live)
+ tooltip(el,8,w-(w<480?67:83)-(live?12:0),a2.length,i=>{
+  const [stamp,l,hi,o,c,v]=a2[i]
+  return '<strong>'+dateCz(stamp,true)+' – '+dateCz(stamp+300)+'</strong><br>Otevření &nbsp; '+n(o)+'<br>Maximum &nbsp; '+n(hi)+'<br>Minimum &nbsp; '+n(l)+'<br>Závěr &nbsp; '+n(c)+'<br>Objem &nbsp; '+n(v)+' '+asset+'<br><span class="violet">VWAP &nbsp; '+n(vwap(a,a.length-range+i))+'</span>'
+ })
+}
+function tooltip(el,left,right,len,content){
+ const tip=document.createElement('div'),mark=document.createElement('div')
+ tip.className='tooltip';mark.className='cross'
+ tip.hidden=mark.hidden=true
+ el.append(mark,tip)
+ el.onpointermove=el.onpointerdown=e=>{
+  const x=e.clientX-el.getBoundingClientRect().left
+  const i=Math.round(Math.max(0,Math.min(1,(x-left)/(right-left)))*(len-1))
+  const cx=left+i*(right-left)/(len-1)
+  tip.innerHTML=content(i);tip.hidden=mark.hidden=false
+  tip.style.left=Math.max(0,Math.min(el.clientWidth-tip.offsetWidth,cx+tip.offsetWidth+15>right?cx-tip.offsetWidth-12:cx+12))+'px'
+  mark.style.left=cx+'px'
+ }
+ el.onpointerleave=el.onpointercancel=()=>{tip.hidden=mark.hidden=true}
+}
+function cards(t){
+ const ok=ready(t)
+ const flag=(ok,v)=>'<span class="'+(ok?'pass':'muted')+'">'+v+'</span>'
+ set('signaltime',barEnd?'Poslední uzávěrka v '+dateCz(barEnd,!ok)+' · výběr ze tří párů s USD':'Čekám na úplnou řadu uzavřených svíček.')
+ html('watch','<div class="rows"><div class="tr th"><span>Trh</span><span>Pokles ≥ 0,8 %</span><span>Nad VWAP¹</span><span>Objem ≥ 1,2×</span><span>Splněno</span></div>'+
+ coins.map(k=>{
+ const r=report[k],yes=r?[r.drop>=rules.drop,r.cross,r.vol>=rules.volume]:[],count=yes.filter(Boolean).length
+ return '<div class="tr"><button data-coin="'+k+'">'+coin(k)+k+'</button>'+(r?
+  flag(yes[0],n(r.drop*100)+' %')+flag(yes[1],r.cross?'Návrat':'Čeká')+flag(yes[2],n(r.vol)+'×')+'<span class="'+(count===3?'up':'')+'">'+count+' / 3</span>':'<span>—</span>'.repeat(4))+'</div>'
+ }).join('')+'</div><div class="caption" style="margin-top:10px">¹ Cena musí nově překřížit VWAP směrem vzhůru. Pouhé setrvání nad křivkou nestačí.</div>')
+}
+
+let testDays=90,testStart=500,model='base',result=null,tradePage=0,logID=-1
+function dayStr(t,year=false){
+ return new Date(t*1000).toLocaleDateString('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',...(year?{year:'numeric'}:{})})
+}
+function fromTo(t0,t1){return dayStr(t0)+' '+dateCz(t0)+' – '+dayStr(t1,true)+' '+dateCz(t1)}
+function backtest(){
+ const fee=model==='free'?0:rules.fee,slip=model==='stress'?.003:model==='free'?0:rules.slip
+ const a=result=replay(archive,testDays,testStart,fee,slip)
+ const {w,curve,days,net,passive,wins,closed,stake,gross}=a
+ tradePage=0
+ segment('period',[[1,'1 den'],[7,'7 dní'],[30,'30 dní'],[90,'90 dní']],days,'period')
+ segment('testBudget',[[200,'200 $'],[500,'500 $']],testStart,'budget')
+ set('window',fromTo(curve[0].t,curve.at(-1).t))
+ const winRate=closed.length?wins/closed.length:0
+ const more=net-passive
+ const explain=closed.length?'Po nákladech '+(net<0?'ztráta ':net>0?'zisk ':'změna ')+money(Math.abs(net))+'. ':'Za toto období nevznikl žádný obchod. '
+ const nWin=a.daily.filter(d=>d.v>1e-8).length,nLoss=a.daily.filter(d=>d.v< -1e-8).length
+ html('history','<div class="grid"><article class="card curveBox">'+
+ '<div class="flex split"><h2>Vývoj portfolia</h2><span class="caption">Historická data</span></div>'+
+ '<div class="flex wraprow" style="margin:15px 0"><div class="price">'+money(w.cash)+'</div><span class="badge '+color(net)+'">'+pct(net/w.start)+'</span><span class="'+color(net)+'">'+signed(net)+'</span></div>'+
+ '<div class="legend"><span class="sample sky"></span>Bot Orbit <span class="sample violet"></span>Držení BTC <span class="sample muted"></span>Hotovost</div>'+
+ '<div class="equity" id="curve" role="img" aria-label="Vývoj hodnoty strategie a srovnání s nákupem BTC"></div>'+
+ '<div class="chartfoot">'+item('Uzavřené obchody',closed.length)+item('Ziskové',closed.length?wins+' z '+closed.length+' · '+n(100*winRate,1)+' %':'—')+item('Největší propad',w.draw?pct(-w.draw):'0,00 %',w.draw?'down':'')+item('Držení BTC',signed(passive),color(passive))+'</div>'+
+ '</article><article class="card costs"><h2>'+icon('scan')+'Náklady a výsledek</h2>'+
+ '<p class="muted">Poplatek '+n(w.fee*100)+' % a skluz '+n(w.slip*100)+' % na každé straně obchodu.</p>'+
+ kv('Výsledek před náklady',signed(gross),color(gross))+kv('Poplatky',signed(-w.fees))+kv('Skluz ceny',signed(-w.slippage))+
+ '<div class="rule"></div>'+kv('Čistá změna',signed(net),color(net))+
+ '<div class="summary"><strong>'+explain+'</strong>'+(more===0?'':('O '+money(Math.abs(more))+(more<0?' méně':' více')+' než při držení BTC.'))+'</div>'+
+ '<p class="caption">Pro srovnání se na začátku nakoupí BTC za '+money(stake)+' včetně poplatku. Zbytek zůstává v USD. Minulé výsledky nezaručují budoucí výnos.</p></article></div>'+
+ '<article class="card days"><div class="flex split wraprow"><h2>Denní výsledky</h2><div class="flex caption"><span class="up">'+nWin+' v zisku</span><span class="down">'+nLoss+' ve ztrátě</span><span>'+(days-nWin-nLoss)+' beze změny</span></div></div>'+
+ '<div id="stripes" aria-label="Jednotlivé dny testu"></div><div class="caption flex split"><span>'+dayStr(curve[0].t)+'</span><span id="dayNote">Každý sloupec odpovídá 24 hodinám.</span><span>'+dayStr(curve.at(-1).t)+'</span></div></article>'+
+ '<article class="card ledger"><div class="flex split"><h2>Simulované obchody</h2><button class="secondary small" data-act="exportTest" '+(!closed.length?'disabled':'')+'>'+icon('download',16)+'Stáhnout CSV</button></div>'+
+ '<div class="muted sub">'+n(days*288*3,0)+' testovaných svíček · '+a.setups+' signálů splnilo všechny podmínky. Bot smí držet jedinou pozici.</div><div id="trades"></div></article>'+
+ '<div class="caption methodology">Pevný archiv Coinbase. Nákup nejdřív při otevření další svíčky. Výstup uvnitř svíčky má přesnost pět minut. Rozpětí nákupní a prodejní ceny v archivu chybí. <button class="link" data-act="help">Výpočet a omezení</button></div>')
+ plotHistory();tradeTable()
+}
+function plotHistory(){
+ if(!result||page!=='test')return
+ const e=$('curve'),w=e.clientWidth,h=e.clientHeight
+ if(!w||!h)return
+ const {curve,daily}=result
+ const vals=curve.flatMap(x=>[x.v,x.hold])
+ let hi=Math.max(...vals),lo=Math.min(...vals)
+ const pad=Math.max((hi-lo)*.09,.025)
+ hi+=pad;lo-=pad
+ const right=w-63,X=i=>5+i*(right-5)/(curve.length-1),Y=v=>10+(hi-v)*(h-43)/(hi-lo)
+ let shapes=''
+ for(let i=0;i<5;i++){
+  const val=hi-i*(hi-lo)/4,y=Y(val)
+  shapes+='<path stroke="#27364b" stroke-dasharray="3 4" d="M5 '+y+'H'+right+'"/><text x="'+(w-2)+'" y="'+(y+4)+'" text-anchor="end">'+n(val)+'</text>'
+ }
+ const labels=w<540?3:6
+ for(let j=0;j<labels;j++){
+  const i=Math.round((curve.length-1)*j/(labels-1)),t=curve[i].t
+  shapes+='<text x="'+X(i)+'" y="'+(h-5)+'" text-anchor="'+(!j?'start':j===labels-1?'end':'middle')+'">'+(testDays===1?dateCz(t):dayStr(t))+'</text>'
+ }
+ shapes+='<path stroke="#a9bace" stroke-dasharray="5 6" d="M5 '+Y(testStart)+'H'+right+'"/>'
+ // Preserve both extrema per screen column, in time order.
+ for(const field of ['hold','v']){
+  const step=Math.ceil(curve.length/(right*1.6)),points=[]
+  for(let i=0;i<curve.length;i+=step){
+   let min=i,max=i
+   for(let j=i+1;j<Math.min(i+step,curve.length);j++){if(curve[j][field]<curve[min][field])min=j;if(curve[j][field]>curve[max][field])max=j}
+   points.push(...[...new Set([i,Math.min(min,max),Math.max(min,max),Math.min(curve.length-1,i+step-1)])])
+  }
+  const path=linePath(points.map(i=>Y(curve[i][field])),i=>X(points[i]))
+  const col=field==='v'?sky:violet
+  shapes+='<path d="'+path+'" stroke-linejoin="round" fill="none" stroke="'+col+'" opacity="'+(field==='v'?1:.76)+'" stroke-width="'+(field==='v'?2.35:1.55)+'"/><circle cx="'+right+'" cy="'+Y(curve.at(-1)[field])+'" r="3.6" fill="'+col+'"/>'
+ }
+ e.innerHTML='<svg width="100%" height="100%" viewBox="0 0 '+w+' '+h+'" style="font:11px Menlo,monospace;fill:#9aadc6">'+shapes+'</svg>'
+ tooltip(e,5,right,curve.length,i=>'<strong>'+dateCz(curve[i].t,true)+'</strong><br><span class="sky">Orbit &nbsp; '+money(curve[i].v)+'</span><br><span class="violet">BTC &nbsp; '+money(curve[i].hold)+'</span>')
+ const max=Math.max(.01,...daily.map(d=>Math.abs(d.v)))
+ const stripes=$('stripes')
+ stripes.innerHTML=daily.map((d,i)=>'<button data-day="'+i+'" aria-label="'+dateCz(d.t,true)+' '+signed(d.v)+'"><span class="'+color(d.v)+'" style="height:'+Math.max(2,Math.abs(d.v)*31/max)+'px;'+(d.v>0?'bottom':'top')+':50%"></span></button>').join('')
+ stripes.querySelectorAll('button').forEach((b,i)=>{
+  const show=()=>set('dayNote',dateCz(daily[i].t-86400,true)+' → '+dateCz(daily[i].t,true)+' · '+signed(daily[i].v))
+  b.onmouseenter=b.onfocus=b.onclick=show
+ })
+}
+function tradeTable(){
+ const trades=result.w.trades,list=result.closed.slice().reverse(),total=Math.ceil(list.length/8)
+ if(!list.length){html('trades','<p class="empty">Pro prohlídku obchodů vyber delší období.</p>');return}
+ html('trades','<div class="tradeRow th"><span>Trh</span><span>Nákup</span><span>Prodej</span><span>Vloženo</span><span>Důvod prodeje</span><span>Čistá změna</span><span></span></div>'+
+ list.slice(tradePage*8,tradePage*8+8).map(sell=>{
+  const j=trades.indexOf(sell),buy=trades[j-1]
+  return '<button class="tradeRow" data-trade="'+j+'"><span class="flex">'+coin(sell.sym)+sell.sym+'</span><span>'+dateCz(buy.t,true)+'</span><span>'+dateCz(sell.t,true)+'</span><span>'+money(buy.amount)+'</span><span>'+reasons[sell.why]+'</span><strong class="'+color(sell.pnl)+'">'+signed(sell.pnl)+'</strong>'+icon('right',15)+'</button>'
+ }).join('')+'<div class="flex split pages"><button class="link" data-page="-1" '+(tradePage===0?'disabled':'')+'>Předchozí</button><span class="caption">'+(tradePage+1)+' / '+total+'</span><button class="link" data-page="1" '+(tradePage===total-1?'disabled':'')+'>Další</button></div>')
+}
+function tradeDetail(j){
+ const w=result.w,b=w.trades[j-1],s=w.trades[j],a=archive[b.sym]
+ const endIndex=Math.min(a.length,Math.floor((s.t-a[0][0])/300)+1),rows=a.slice(0,endIndex)
+ const size=Math.min(endIndex-48,Math.floor((s.t-b.t)/300)+17)
+ modal(b.sym+' / USD · '+signed(s.pnl),'<div class="muted sub">'+dateCz(b.t,true)+' – '+dateCz(s.t,true)+' · '+reasons[s.why]+'</div><div id="detailPlot" class="plot"></div>'+
+ '<div class="flex caption"><span class="up">N · nákup</span><span class="down">P · prodej</span><span class="violet">VWAP 4 h</span></div>'+
+ kv('Nákup po skluzu',money(b.fill))+kv('Prodej po skluzu',money(s.fill))+kv('Množství',n(b.qty,8)+' '+b.sym)+
+ kv('Vloženo vč. poplatku',money(b.amount))+kv('Vyplaceno po poplatku',money(s.amount))+kv('Poplatky za oba směry',money(s.fee+b.fee))+kv('Skluz v cenách',money(s.slip+b.slip))+
+ '<div class="rule"></div>'+kv('Čistý výsledek',signed(s.pnl),color(s.pnl))+
+ '<p>Nákupu předcházel pokles o '+n(100*b.signal.drop)+' %. Cena se vrátila nad VWAP a objem činil '+n(b.signal.vol)+'násobek průměru.</p>')
+ const el=$('detailPlot')
+ el.innerHTML=chartHTML(rows,size,el.clientWidth,el.clientHeight,false,true,[b,s.why==='end'?{...s,t:s.t-1}:s])
+}
+
+function modal(title,body){
+ html('modalBox','<div class="flex split"><h2 id="modalHeading">'+title+'</h2><button class="mini" aria-label="Zavřít" data-act="cancel">'+icon('x',22)+'</button></div>'+body)
+ $('modal').showModal()
+ $('modal').scrollTop=0
+}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').close()})
+function csv(w,tag){
+ const header=['čas_UTC','trh','operace','důvod','množství','výchozí_cena_USD','cena_po_skluzu_USD','poplatek_USD','skluz_USD','částka_USD','čistý_výsledek_USD','hotovost_USD','start_USD','poplatek_procent','skluz_procent','pokles_procent','objem_násobek','VWAP']
+ const rows=w.trades.map(r=>[iso(r.t),r.sym+'-USD',r.side==='buy'?'Nákup':'Prodej',reasons[r.why],r.qty,r.ref,r.fill,r.fee,r.slip,r.amount,r.pnl,r.cash,w.start,w.fee*100,w.slip*100,r.signal?r.signal.drop*100:null,r.signal?.vol,r.signal?.v])
+ const text=[header,...rows].map(a=>a.map(v=>typeof v==='number'?v.toFixed(10).replace('.',','):v??'').join(';')).join('\r\n')
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob(['\uFEFF'+text+'\r\n'],{type:'text/csv;charset=utf-8'}))
+ link.download='Orbit-'+tag+'-'+w.start+'USD.csv'
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+
+/* Orbit 3D. A perspective camera with movable yaw, world-space paths and a spherical core.
+   Messages create pulses; orbit lines and the star field describe geometry only. */
+function makeSpace(canvas){
+ const ctx=canvas.getContext('2d',{alpha:false})
+ const host=canvas.parentElement,TAU=Math.PI*2
+ const paints=['#ffb661','#92a2ff','#54f6cf']
+ const tickers=['BTC','ETH','SOL']
+ let tick=0,W=0,H=0,dpr=1,R=0,Y=0,yaw=0,tilt=.66,turn=0,lift=0,drag=null,spin=0,clock=0
+ let halted=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,frame=0,last=0,focus=-1
+ let packets=[],intensity=[0,0,0],wave=0
+ const media=matchMedia('(prefers-reduced-motion: reduce)')
+ const sprites=new Map()
+ const source=i=>i===2?[0,.015,1.08]:[i?1.12:-1.12,.105,-.86]
+ const seed=i=>{const x=Math.sin(9.55+i*1101.3)*45691.351;return x-Math.floor(x)}
+ const stars=Array.from({length:220},(_,i)=>[seed(i)*6-3,seed(i+400)*3-1.6,seed(i+700)*3-1.9,seed(i+900)])
+ const count=920
+ const sphere=Array.from({length:count},(_,i)=>{
+  const y=1-2*(i+.5)/count,t=i*2.39996323
+  return [Math.sqrt(1-y*y),y,t,seed(i+200)]
+ })
+ function fit(){
+  W=host.clientWidth;H=host.clientHeight
+  if(!W||!H)return
+  dpr=Math.min(devicePixelRatio||1,W<700?2:1.75)
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)
+  ctx.setTransform(dpr,0,0,dpr,0,0)
+  R=Math.min(W/3.36,H/(W<520?3.16:2.86));Y=H*(W<520?.477:.491)
+  draw()
+ }
+ function glow(x,y,r,c,a=1){
+  if(!sprites.has(c)){
+   const tile=document.createElement('canvas');tile.width=tile.height=128
+   const z=tile.getContext('2d'),g=z.createRadialGradient(64,64,0,64,64,64)
+   for(const [t,o] of [[0,'ff'],[.075,'cf'],[.21,'7b'],[.42,'36'],[.7,'10'],[1,'00']])g.addColorStop(t,c+o)
+   z.fillStyle=g;z.fillRect(0,0,128,128);sprites.set(c,tile)
+  }
+  ctx.globalAlpha=Math.min(1,a);ctx.drawImage(sprites.get(c),x-r,y-r,2*r,2*r)
+ }
+ function dot(x,y,r,c,opacity=1){
+  ctx.fillStyle=c;ctx.globalAlpha=Math.min(1,opacity);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()
+ }
+ function project(x,y,z){
+  const co=Math.cos(yaw),si=Math.sin(yaw),u=co*x+si*z,v=z*co-x*si
+  const dep=v*Math.cos(tilt)+y*Math.sin(tilt),f=5.5/(5.5-dep)
+  return [W/2+R*u*f,Y+R*(v*Math.sin(tilt)-y*Math.cos(tilt))*f*(W<520?1.11:1),f,dep]
+ }
+ function path(fn,n,c,opacity,width=1,from=0,to=1){
+  ctx.globalAlpha=opacity;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath()
+  for(let i=0;i<=n;i++){const p=fn(from+(to-from)*i/n);if(!i)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])}
+  ctx.stroke()
+ }
+ function ring(r,y=0,c='#4685d8',opacity=.19,width=1,start=0,len=TAU){
+  path(t=>project(r*Math.cos(t),y,r*Math.sin(t)),100,c,opacity,width,start,start+len)
+ }
+ function trail(i,t,offset=0){
+  const [x,y,z]=source(i),q=1-t,fade=Math.sin(t*Math.PI),a=.22*fade*(i===1?-1:1)
+  const dx=x*q+z*a,dz=z*q-x*a
+  return project(dx+z*offset*fade,.04+y*q+fade*(.22+offset*1.1),dz-x*offset*fade)
+ }
+ function renderSource(i){
+  const c=paints[i],a=source(i),p=project(...a),[x,y,f]=p
+  const size=Math.max(9,Math.min(17,.104*R))*f,active=focus===i,pulse=intensity[i]
+  for(let j=0;j<3;j++){
+   const r=(size/R)*(1.32+j*.48+pulse*.25)
+   path(t=>project(a[0]+Math.cos(t*TAU)*r,a[1]-.06+j*.028,a[2]+Math.sin(t*TAU)*r),58,c,.66-j*.16,1.15)
+  }
+  glow(x,y,size*(4.4+pulse),c,.46+pulse*.26)
+  ctx.globalCompositeOperation='source-over'
+  dot(x,y,size,c,.9)
+  const ball=ctx.createRadialGradient(x-.35*size,y-.38*size,0,x,y,size)
+  ball.addColorStop(0,'#ffffff');ball.addColorStop(.24,c);ball.addColorStop(.82,'#112743');ball.addColorStop(1,c)
+  dot(x,y,size*.97,ball)
+  ctx.globalCompositeOperation='lighter'
+  glow(x-size*.32,y-size*.31,size*.9,c,.64)
+  if(active){ctx.beginPath();ctx.arc(x,y,size+6,0,TAU);ctx.strokeStyle='#e6fbff';ctx.globalAlpha=.88;ctx.stroke()}
+  const label=$('node'+tickers[i])
+  const h=i===2?y+size+10:y-size-label.offsetHeight-11
+  label.style.transform='translate3d('+Math.max(3,Math.min(W-label.offsetWidth-3,x-label.offsetWidth*.5))+'px,'+Math.max(4,Math.min(H-label.offsetHeight-5,h))+'px,0)'
+ }
+ function draw(){
+  if(!W||!H)return
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1
+  const bg=ctx.createRadialGradient(W/2,Y,0,W/2,Y,Math.max(R*2.55,W*.62))
+  bg.addColorStop(0,'#10264a');bg.addColorStop(.62,'#0a1429');bg.addColorStop(1,'#080f20')
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)
+  ctx.globalCompositeOperation='lighter'
+  const s=clock/1000
+  yaw=turn+Math.sin(s*.24)*.047;tilt=.65+lift+Math.sin(s*.36)*.025
+  for(const [x,y,z,b] of stars){
+   const p=project(x,y,z)
+   dot(p[0],p[1],.25+b*.64,'#a5ccff',.1+.36*b)
+  }
+  for(let j=-13;j<=13;j++){
+   const a=j*.225
+   path(t=>project(a,-.42,t*6-3),1,'#4279e8',.065,.8)
+   path(t=>project(t*6-3,-.42,a),1,'#4279e8',.065,.8)
+  }
+  for(let k=1;k<=10;k++)ring(.18*k,-.255,'#5581e1',k===6?.25:.095,.9)
+  for(let k=0;k<110;k++){
+   const a=k*TAU/110
+   path(t=>project(Math.cos(a)*(1.55+t*(k%5?.016:.044)),-.12,Math.sin(a)*(1.55+t*(k%5?.016:.044))),1,'#76baff',k%5?.32:.63,1)
+  }
+  ring(1.55,-.12,'#5790eb',.25)
+  ring(1.55,-.12,'#66caff',.66,1.8,s*.14,.55)
+  ring(1.55,-.12,'#b497f8',.7,1.6,s*.14+Math.PI,.38)
+  for(let i=0;i<3;i++){
+   for(let j=-4;j<=4;j++)path(t=>trail(i,t,j*.019),40,paints[i],j===0?.73:.17,j? .67:1.3)
+   for(let j=0;j<=22;j++){let p=trail(i,j/23);dot(p[0],p[1],.85,paints[i],.58)}
+  }
+  for(const e of packets){
+   const t=(clock-e.time)/e.life
+   if(t<0||t>=1)continue
+   const c=paints[e.i],p=trail(e.i,t,e.off)
+   const size=e.size*R/160
+   path(u=>trail(e.i,u,e.off),11,c,.45,Math.max(.7,size*.85),Math.max(0,t-.11),t)
+   glow(p[0],p[1],6+size*3.1,c,.47);dot(p[0],p[1],size+.15,c,.8)
+  }
+  packets=packets.filter(e=>clock-e.time<e.life)
+  glow(W/2,Y,R*.86,'#3275ec',.5+wave*.12)
+  const radius=.321+.011*Math.sin(s*3)
+  for(let j=0;j<3;j++){
+   const rad=.39+j*.048,angle=s*.25+j*1.02,co=Math.cos(angle),si=Math.sin(angle)
+   const gyro=t=>{
+    const a=TAU*t,X=rad*Math.cos(a),Z=rad*Math.sin(a)
+    return project(co*X+si*Z*.68,Z*.72,co*Z*.68-si*X)
+   }
+   path(gyro,90,['#82ebff','#76aaff','#b499ff'][j],.48,1)
+   const p=gyro((s*.1+.32*j)%1);glow(p[0],p[1],11,'#67d6ff',.72);dot(p[0],p[1],1.65,'#d3fbff')
+  }
+  for(const [r,y,t,b] of sphere){
+   const a=t+s*.35
+   const rad=radius*(1+.075*Math.sin(3*t+y*6+s*1.2)+wave*.04*b)
+   const p=project(rad*r*Math.cos(a),rad*y,rad*r*Math.sin(a))
+   const front=p[3]>0
+   dot(p[0],p[1],(.43+.74*b)*Math.max(.75,R/178),y>.18?'#8feeff':y<-.24?'#a493fe':'#549dfd',front?.72:.26)
+  }
+  glow(W/2,Y,R*.4,'#47a9ff',.77+wave*.18)
+  glow(W/2,Y,R*.15,'#72deff',.68)
+  for(let i=0;i<3;i++){renderSource(i);intensity[i]*=.91}
+  wave*=.95;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
+ }
+ function animate(t){
+  if(!visible||halted||document.hidden){frame=0;return}
+  if(t-last>=(W<550?39:31)){clock+=Math.min(90,t-last);last=t;draw()}
+  frame=requestAnimationFrame(animate)
+ }
+ function start(){if(!frame&&visible&&!halted&&!document.hidden)frame=requestAnimationFrame(animate)}
+ function lab(){const b=$('freeze');b.setAttribute('aria-pressed',String(halted));b.innerHTML=icon(halted?'play':'pause',14)+(halted?'Spustit 3D':'Zastavit 3D')}
+ $('freeze').onclick=()=>{halted=!halted;packets=[];lab();start()}
+ canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:turn,b:lift};canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointermove=e=>{if(!drag)return;turn=Math.max(-.62,Math.min(.62,drag.a+(e.clientX-drag.x)*.006));lift=Math.max(-.16,Math.min(.18,drag.b+(e.clientY-drag.y)*.002));if(halted)draw()}
+ canvas.onpointercancel=canvas.onpointerup=()=>drag=null
+ new ResizeObserver(fit).observe(host)
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible){fit();start()}}).observe(host)
+ document.addEventListener('visibilitychange',()=>{last=0;packets=[];start()})
+ lab();fit();start()
+ return {
+  pulse(k,usd){const i=tickers.indexOf(k);if(i<0||halted||document.hidden||!visible)return
+   const q=Math.min(1,Math.log10(1+usd)/5)
+   intensity[i]=Math.min(1,.35+q);wave=Math.min(1,wave+.15)
+   if(packets.length>=120)packets.shift()
+   packets.push({i,time:clock,life:1100+400*seed(++tick),size:1.1+2.75*q,off:(seed(tick+881)-.5)*.33})
+  },
+  select(k){focus=tickers.indexOf(k);if(halted)draw()}
+ }
+}
+
+function tradeGuide(){
+ modal('Můžu s botem obchodovat?',`
+ <p><strong class="sky">Ano, pokud to tvoje platforma pro daný účet a způsob obchodování dovoluje.</strong> Orbit teď jen počítá výsledky ze zveřejněných cen. Nepřipojuje se k tvému účtu a neumí odeslat skutečný pokyn. Pro tuto zkoušku nic nevkládej.</p>
+ <h3>Vlastní účet v Česku</h3>
+ <p>Podle <a href="https://www.esma.europa.eu/publications-data/questions-answers/2293" target="_blank" rel="noopener noreferrer">výkladu Evropské komise zveřejněného ESMA</a> běžné obchodování s vlastním kryptem na platformě pro sebe, bez klientů, obecně nevyžaduje licenci poskytovatele kryptoslužeb. Správa peněz pro další lidi je jiná situace. Tento návod se týká spotových obchodů s kryptem. Pro CFD a další produkty mohou platit jiná pravidla.</p>
+ <h3>Jakou cestu zvolit</h3>
+ <p><strong>eToro.</strong> Jestli máš ověřený účet u eToro Europe, v nastavení Trading ověř dostupnost API Key Management a oprávnění pro demo. API je oficiální rozhraní pro programy. Oprávnění se liší podle země, účtu a produktu. Zvlášť ověř, zda tvůj režim umožňuje provést pokyn bez dalšího potvrzení. Podle <a href="https://www.etoro.com/wp-content/uploads/2026/11/etoro_EU_TnC_Publication_2026-11-17_Clean.pdf#page=12" target="_blank" rel="noopener noreferrer">článku 13 podmínek eToro Europe</a> samotný přístup k API takovou možnost nezaručuje.</p>
+ <p><strong>Pozor na scalping.</strong> Jde o velmi krátké obchody pro malé cenové rozdíly. <a href="https://www.etoro.com/wp-content/uploads/2026/11/etoro_EU_TnC_Publication_2026-11-17_Clean.pdf#page=21" target="_blank" rel="noopener noreferrer">Článek 23 pravidel eToro Europe</a> ho uvádí mezi zakázanými praktikami. Pětiminutová svíčka sama o sobě nezaručuje, že strategie pravidlům vyhoví. Pravidla umožňují i rušení pokynů, blokaci účtu nebo odebrání výnosu z porušení pravidel.</p>
+ <p><strong>Coinbase Advanced.</strong> Oficiálně nabízí <a href="https://help.coinbase.com/en-gb/getting-started/other/coinbase-vs-coinbase-advanced" target="_blank" rel="noopener noreferrer">API pro automatizaci</a>. Zkontroluj, zda je funkce aktivní pro tvůj ověřený účet v EHP, jaké páry můžeš opravdu obchodovat a kolik za ně zaplatíš. Trh v USD zobrazený v Orbitu nemusí být na tvém účtu k dispozici. Podrobnosti jsou v <a href="https://www.coinbase.com/legal/eea/user_agreement_irlux" target="_blank" rel="noopener noreferrer">podmínkách pro EHP</a> a <a href="https://www.coinbase.com/legal/trading_rules" target="_blank" rel="noopener noreferrer">pravidlech obchodování</a>.</p>
+ <h3>Co by se muselo udělat před prvním pokynem</h3>
+ <ol class="guideSteps">
+ <li>Ověřit smluvní společnost, povolení k produktu, dostupnost API, limity, minimum nákupu a celý ceník. <a target="_blank" rel="noopener noreferrer" href="https://www.cnb.cz/cs/cnb-news/aktuality/Upozorneni-Ceske-narodni-banky-Konec-prechodneho-obdobi-podle-narizeni-MiCA-k1.7.2026">ČNB doporučuje zkontrolovat oprávnění poskytovatele.</a></li>
+ <li>Pokud je rozsah povolení nejasný, nechat si písemně potvrdit pravidla pro vlastní strategii. Pro test lze zvážit <a target="_blank" rel="noopener noreferrer" href="https://builders.etoro.com/get-started">oficiální demo eToro</a>. Při změně burzy test zopakovat na jejích cenách.</li>
+ <li>Vytvořit samostatné soukromé propojení na zabezpečeném zařízení. Začít jen čtením. Klíče nikdy nevkládat na GitHub, do prohlížeče ani do chatu. Zapnout dvoufázové ověření. Nepovolovat výběry ani převody.</li>
+ <li>V demu otestovat výpadek, zamítnutí, částečný nákup a nouzové zastavení. Po výpadku ověřit stav už odeslaného pokynu, aby se nezadal znovu. Při překročení limitu požadavků zpomalit. Při chybě oprávnění zastavit.</li>
+ <li>Před případným živým režimem nejdřív déle porovnávat výsledky po nákladech. Zvažovat jej až po zvláštním rozhodnutí a s ručním potvrzováním každého pokynu. Tři hodiny ziskovost neprokazují.</li>
+ </ol>
+ <h3>Jak snížit riziko blokace</h3>
+ <p>Používat jen povolené API, dodržet jeho limity a obchodovat jen pro sebe. Žádné automatické klikání v účtu, předání hesla, obcházení ověření či regionu, vytváření falešného objemu, obchodování sám se sebou ani klamavé pokyny. Při podezření na únik ihned zrušit přístup a kontaktovat platformu. <a href="https://www.etoro.com/wp-content/uploads/2026/03/Master_eToro_Builders_Economy_Terms_17-Feb-2026-clean_R.pdf" target="_blank" rel="noopener noreferrer">Pravidla eToro pro vývojáře</a> se uplatní vedle smlouvy k účtu.</p>
+ <p class="notice">Blokaci ani ztrátu peněz nelze úplně vyloučit. Tvůj typ účtu, jeho oprávnění ani podmínky, které jsi přijal, jsem neověřoval. Přehled vychází z veřejných zdrojů k 19. 12. 2026.</p>
+ <details><summary>Text dotazu pro podporu eToro</summary><p>Mám osobní účet v Česku. Chci pro sebe přes oficiální API testovat a případně automaticky obchodovat spotové krypto bez páky. Strategie kontroluje pětiminutové svíčky, drží jednu pozici a po prodeji čeká hodinu. Můžete prosím potvrdit dostupnost dema a případné požadavky na potvrzení pokynů pro můj účet? Považujete tento způsob obchodování včetně případného rychlého ochranného výstupu za povolený podle pravidel proti scalpingu?</p></details>
+ `)
+}
+
+let snapshot,secret,scene,method='breakout',view='hub',freshTry=0,displaySig='',compareSig='',logSig='',pulling=false,points=[]
+let archive=null,archiveLoad=null,lagHint='',lastNetworkError=0
+const rootRaw='https://raw.githubusercontent.com/frantisekdron/orbit-098228499d/data/state.bin'
+const seconds=ms=>Math.floor(ms/1000)
+const localClock=ms=>dateCz(seconds(ms),false,true)
+const dur=s=>[Math.floor(s/3600),Math.floor(s%3600/60),Math.floor(s%60)].map(x=>String(x).padStart(2,'0')).join(':')
+const colors={original:'#6acfff',breakout:'#55e1b4',trend:'#c19dff',rebound:'#ffb661'}
+const methods=Object.keys(colors)
+const brief={
+ original:'Po poklesu se cena vrátí nad čtyřhodinový průměr vážený objemem. Bot chce také zvýšený objem.',
+ breakout:'Cena uzavře nad maximem předchozí hodiny i nad průměrem VWAP. Objem musí převýšit obvyklý alespoň o 20 %.',
+ trend:'Krátký průměr ceny vystoupá nad pomalejší a cena je nad průměrem váženým objemem. Bot zkouší zachytit začátek růstu.',
+ rebound:'Indikátor RSI se z úrovně 30 nebo nižší vrátí nad 30. Bot zkouší zachytit obrat po převažujících poklesech.'
+}
+const pretty={original:'cena se vrátila nad VWAP po poklesu a zesílil objem',breakout:'cena s vyšším objemem překonala hodinové maximum',trend:'rychlý průměr vystoupal nad pomalý a cena byla nad VWAP',rebound:'RSI vystoupalo z nízkých hodnot nad 30'}
+const fmtUSD=v=>n(v,Math.abs(v)>0&&Math.abs(v)<.01?3:2)+' $'
+function signalName(id){return snapshot.labels[id]}
+function statusOf(w){return w.pos?'Drží '+w.pos.sym:w.trades.length?'Bez pozice':'Bez nákupu'}
+function stampLabel(){return snapshot.done?'Konec měření':('Stav k '+localClock(snapshot.stamp))}
+function fresh(k){return activePrice(k,now())}
+function marketMark(k){
+ if(!snapshot.done&&Date.now()<snapshot.end&&fresh(k))return quotes[k].bid
+ return snapshot.quotes[k].bid
+}
+function paper(id){
+ const w=snapshot.sims[id].w
+ const value=w.pos?liquidation(w,marketMark(w.pos.sym)):w.cash
+ const net=value-w.start
+ const fee=w.fees+(w.pos?marketMark(w.pos.sym)*w.pos.qty*(1-w.slip)*w.fee:0)
+ const slippage=w.slippage+(w.pos?marketMark(w.pos.sym)*w.pos.qty*w.slip:0)
+ return {w,value,net,fee,slippage}
+}
+function passive(k){
+ const x=snapshot.passive[k]
+ return x.qty*marketMark(k)*(1-rules.slip)*(1-rules.fee)-x.budget
+}
+function posExplain(id,w){
+ const p=w.pos
+ if(!p){
+  const sold=w.trades.at(-1)
+  if(sold)return 'Poslední prodej v '+dateCz(sold.t,false,true)+' kvůli pravidlu „'+reasons[sold.why]+'“. '+(w.until>now()?'Další nákup nejdřív v '+dateCz(w.until)+'.':'')
+  return snapshot.done?'Za tři hodiny nevznikl platný vstup.':brief[id]
+ }
+ const zero=p.budget/(p.qty*(1-w.fee)*(1-w.slip))
+ const left=zero/marketMark(p.sym)-1
+ const msg=left>0?'K vyrovnání nákladů schází růst o '+n(left*100)+' %.':'Po odhadu nákladů už je pozice v plusu.'
+ return 'V '+dateCz(p.t,false,true)+' '+pretty[id]+'. '+(snapshot.done?'':msg)
+}
+async function decryptFile(url){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)
+ try{
+  const res=await fetch(url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal,redirect:'error'})
+  if(!res.ok)throw Error('síť '+res.status)
+  const data=new Uint8Array(await res.arrayBuffer())
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12))
+  return JSON.parse(new TextDecoder().decode(bytes))
+ }finally{clearTimeout(timer)}
+}
+async function sync(initial=false){
+ if(pulling||snapshot?.done)return
+ pulling=true
+ try{
+  const v=await decryptFile(rootRaw+'?at='+Math.floor(Date.now()/30000))
+  if(v.start!==1797680531267||v.end!==1797691331267||!v.sims||!v.series)throw Error()
+  if(!snapshot||v.stamp>snapshot.stamp){
+   snapshot=v
+   if(!initial&&scene){updateRemote();paintHub()}
+  }
+  lagHint=''
+ }catch(e){
+  if(initial){snapshot=await decryptFile('start.bin');lagHint='Přenos rozhodnutí se připojuje. ' }
+  else lagHint='Nová rozhodnutí se nepodařilo načíst. '
+ }finally{pulling=false;freshTry=Date.now()}
+}
+function updateRemote(){
+ session=snapshot.sims.original
+ writable=false
+ if($('pick').options.length===0)$('pick').innerHTML=methods.map(k=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+signalName(k)+'</option>').join('')
+ $('pick').value=method
+}
+async function loadArchive(){
+ if(archive)return
+ if(!archiveLoad)archiveLoad=decryptFile('archive.bin').then(a=>{archive=a}).catch(err=>{archiveLoad=null;throw err})
+ await archiveLoad
+}
+const pulses=[]
+let lastIDs={},lastTicker={},msg=[]
+function onData(k,q){
+ if(quotes[k]&&q.at<quotes[k].at)return
+ quotes[k]=q
+ if(q.source!=='stream'||!q.id||!(q.id>(lastIDs[k]||0)))return
+ lastIDs[k]=q.id
+ const usd=(Number.isFinite(q.size)&&q.size>0?q.size:0)*q.price
+ scene?.pulse(k,usd)
+ pulses.push({k,at:Date.now(),usd})
+ if(pulses.length>25000)pulses.splice(0,5000)
+}
+function renderSpace(){
+ const t=Date.now()
+ while(pulses.length&&pulses[0].at<t-60000)pulses.shift()
+ const all=coins.every(fresh),state=all?'Živé ceny':coins.some(fresh)?'Část cen chybí':'Připojuji ceny'
+ html('conn','<span class="dot '+(all?'up':'amber')+'"></span>'+state+'<span class="mono">'+dateCz(now(),false,true)+'</span>')
+ const sum=byCoin(()=>0)
+ for(const p of pulses)sum[p.k]++
+ const span=Math.min(60,Math.max(1,now()-feedStarted))
+ set('traffic',pulses.length?n(pulses.filter(p=>p.at>t-10000).length,0)+' zpráv za 10 s':all?'Ceny bez proudu obchodů':'Čekám na přenos')
+ for(const k of coins)set('nodeprice'+k,fresh(k)?money(quotes[k].price):'Čekám')
+ set('headFlow','Zprávy za '+span+' s')
+ html('flowbars',coins.map((k,i)=>'<div class="'+['gold','iris','aqua'][i]+'"><div class="flex split"><b>'+k+'</b><span>'+n(sum[k],0)+'</span></div><div class="track"><span style="width:'+100*sum[k]/Math.max(1,pulses.length)+'%"></span></div></div>').join(''))
+ const last=pulses.at(-1)
+ set('tape',last&&t-last.at<20000?'Poslední zpráva · '+last.k+' · obchod za '+(last.usd<.01?'< 0,01 $':money(last.usd))+' · '+localClock(last.at):'Tok obchodů čeká na novou zprávu z Coinbase.')
+}
+function paintHub(){
+ if(!snapshot||!scene)return
+ const t=Date.now()
+ const late=(!snapshot.done&&(t-snapshot.stamp>400000||t>snapshot.end+65000))
+ const stale=coins.filter(k=>!fresh(k))
+ const notes=[]
+ if(late||lagHint)notes.push(lagHint+'Poslední společný stav je z '+localClock(snapshot.stamp)+'.')
+ if(stale.length&&now()-feedStarted>15&&!snapshot.done)notes.push('Zastaralé ceny '+stale.join(', ')+'. K ocenění používám poslední společný stav.')
+ $('syncAlert').hidden=notes.length===0;set('syncAlert',notes.join(' '))
+ if(view==='hub'){
+  renderSpace()
+  const {w,value,net,fee,slippage}=paper(method),p=w.pos
+  set('heroTitle',snapshot.done?'Výsledek za 3 hodiny':'Živý přenos')
+  set('clockCaption','Coinbase · 19. 12. 2026 · 3 hodiny')
+  html('summary','<div class="muted">'+(snapshot.done?'Konečná hodnota po nákladech':'Kolik by zůstalo po prodeji')+'</div><div class="price">'+money(value)+'</div><div class="flex line2"><span class="badge '+color(net)+'">'+signed(net,fmtUSD)+'</span><span class="'+color(net)+'">'+pct(net/w.start)+'</span><span class="caption end">Start 500 $</span></div>'+
+   (p?kv('Vloženo vč. poplatku',money(p.budget))+kv('Nákupní cena',money(p.entry))+kv('Cena pro nulový výsledek',money(p.budget/(p.qty*(1-w.slip)*(1-w.fee)))):kv('Volné prostředky',money(w.cash)))+
+   kv('Poplatky a skluz',money(fee+slippage)))
+  html('why','<h3><span class="dot '+(p?'sky':'up')+'"></span>'+(snapshot.done?(p?'Ocenění '+p.sym+' na konci':'Test dokončen'):p?'Držím '+p.sym:'Čekám na signál')+'</h3><p>'+posExplain(method,w)+'</p><button class="link" data-act="rule">Pravidlo a riziko '+icon('arrow',15)+'</button>')
+  set('elapsed',snapshot.done?'Dokončeno · 3 hodiny':t>snapshot.end?'Počítám výsledek':'Zbývá do konce')
+  set('timer',snapshot.done?'03:00:00':dur(Math.max(0,Math.ceil((snapshot.end-t)/1000))))
+  $('track').style.width=Math.max(0,Math.min(100,100*(t-snapshot.start)/(snapshot.end-snapshot.start)))+'%'
+  const cards=methods.map(id=>{
+   const a=paper(id),p=a.w.pos
+   return '<button class="card quicktile '+(id===method?'chosen':'')+'" data-strat="'+id+'"><h3>'+signalName(id)+'</h3><div class="result '+color(a.net)+'">'+signed(a.net,fmtUSD)+'</div><span class="caption">'+(snapshot.done?'Po nákladech':statusOf(a.w))+'</span></button>'
+  }).join('')
+  if(!$('quick').childElementCount){
+   html('quick','<div class="titleline"><h2>Čistý výsledek</h2><button class="link" data-go="compare">Podrobnosti '+icon('arrow',15)+'</button></div><div class="quickgrid" id="quickgrid"></div>')
+  }
+  if(displaySig!==cards){displaySig=cards;html('quickgrid',cards)}
+  if(logSig!==snapshot.stamp){
+   logSig=snapshot.stamp
+   const es=methods.flatMap(id=>snapshot.sims[id].w.trades.map(a=>[a.t,signalName(id),(a.side==='buy'?'Nákup ':'Prodej ')+a.sym+' · '+money(a.amount)])).sort((a,b)=>b[0]-a[0])
+   const last=snapshot.requested.at(-1)
+   html('timeline',(last?eventLine(last.at/1000,'Uzávěrka '+dateCz(last.end),'Zkontrolovány BTC, ETH a SOL. '+snapshot.requested.length+' z 36 kontrol.'):'')+es.slice(0,4).map(x=>eventLine(...x)).join('')+eventLine(snapshot.start/1000,'Zahájení testu','Čtyři samostatné simulace po 500 USD.'))
+   html('guardrails',kv('Riziko při vstupu','0,5 % účtu')+kv('Stop od vstupu','−8 %')+kv('Omezení ztráty za den','1 % účtu')+kv('Poplatek za jeden směr','0,60 %')+kv('Skluz za jeden směr','0,05 %')+'<p class="caption sub">Ceny běží živě. Rozhodnutí přicházejí po 5 min. '+stampLabel()+'. Při skoku může být ztráta vyšší.</p>')
+  }
+ }else if(view==='market'&&bars){quoteUI(now());cards(now())}
+ else if(view==='compare')comparePage()
+}
+function eventLine(t,title,text){return '<div class="timeevent"><span class="mono muted">'+dateCz(t,false,true)+'</span><div><strong>'+title+'</strong><div class="caption">'+text+'</div></div></div>'}
+function comparePage(){
+ const subtotal=coins.reduce((s,k)=>s+passive(k)/3,0)
+ const sorted=methods.map(id=>({id,...paper(id)})).sort((a,b)=>b.net-a.net)
+ const lead=sorted[0]
+ if(compareSig!==snapshot.stamp){
+  compareSig=snapshot.stamp
+  html('comparison','<article class="card"><h2>Hodnota účtu po nákladech</h2><p class="boxnote" id="compareTop"></p><div class="legend">'+methods.map(id=>'<span class="legendItem"><span class="sample" style="color:'+colors[id]+'"></span>'+signalName(id)+'</span>').join('')+'</div><div id="labplot" class="labplot"></div><div id="benchmarks"></div></article>')
+  plotStudy()
+  const list=snapshot.requested.slice().reverse()
+  html('decisionLog',list.map(b=>{
+   const buys=methods.filter(id=>snapshot.sims[id].w.trades.some(r=>r.side==='buy'&&barOf(r.t)===b.end))
+   const eligible=methods.filter(id=>b.passed[id]?.length)
+   const explain=buys.length?'Nákup · '+buys.map(id=>signalName(id)+' ('+b.passed[id].join(', ')+')').join(' a '):eligible.length?'Signál bez nového nákupu · '+eligible.map(signalName).join(', '):'Bez nového signálu'
+   return eventLine(b.end,explain,'Ověřeno v '+localClock(b.at))
+  }).join('')||'<p>Čekám na první uzavřenou svíčku.</p>')
+ }
+ set('compareTop',lead.net>0?'Nejvýše je '+signalName(lead.id)+' s výsledkem '+signed(lead.net)+'.':'Žádná ze čtyř strategií zatím nepřekonala hotovost.' )
+ html('benchmarks','<div class="metricgrid">'+coins.map(k=>item('Držení '+k,signed(passive(k)),color(passive(k)))).join('')+item('Všechny tři stejně',signed(subtotal),color(subtotal))+'</div><p class="caption sub">Pro porovnání je u každé varianty v kryptu jen '+money(snapshot.passive.BTC.budget)+' z 500 $. Zbytek je v USD. Graf se obnoví se společným záznamem po 5 minutách. Překrývající se křivky mají shodnou hodnotu.</p>')
+ html('strategyRows','<div class="strategygrid">'+methods.map(id=>{
+  const {w,value,net,fee,slippage}=paper(id),p=w.pos
+  const txt=w.trades.slice(-4).map(r=>eventLine(r.t,(r.side==='buy'?'Nákup ':'Prodej ')+r.sym+' · '+money(r.amount),r.side==='buy'?pretty[id]:reasons[r.why])).join('')
+  return '<article class="card"><h2><span>'+signalName(id)+'</span><span class="'+color(net)+'">'+signed(net,fmtUSD)+'</span></h2><p class="muted">'+brief[id]+'</p>'+kv('Hodnota účtu',money(value))+kv('Stav',statusOf(w))+kv('Poplatky a skluz',money(fee+slippage))+(p?kv('Stop cena',money(p.stop))+kv('Nákupní cena',money(p.entry)):'')+kv('Největší propad',n(w.draw*100)+' %')+txt+'<button class="link" data-strat="'+id+'">Ukázat v přehledu '+icon('arrow',15)+'</button></article>'
+ }).join('')+'</div>')
+}
+function plotStudy(){
+ const el=$('labplot')
+ if(!el||view!=='compare')return
+ const w=el.clientWidth,h=el.clientHeight,a=snapshot.series
+ const vals=a.flatMap(row=>row.slice(1,5)),lo=Math.min(...vals,499.99)-.04,hi=Math.max(...vals,500.01)+.04
+ const left=4,right=w-60,x=i=>left+(right-left)*(a[i][0]-snapshot.start)/Math.max(1,snapshot.stamp-snapshot.start),y=v=>8+(h-39)*(hi-v)/(hi-lo)
+ let str=''
+ for(let i=0;i<5;i++){const price=hi-(hi-lo)*i/4;str+='<path d="M4 '+y(price)+'H'+right+'" stroke="#2f4158" stroke-dasharray="4 5"/><text x="'+(w-2)+'" y="'+(y(price)+3)+'" text-anchor="end">'+n(price)+'</text>'}
+ methods.forEach((id,j)=>{str+='<path d="'+linePath(a.map(r=>y(r[j+1])),x)+'" stroke="'+colors[id]+'" stroke-width="'+(3-j*.35)+'" '+(j%2?'stroke-dasharray="6 4"':'')+' fill="none" />'})
+ str+='<text x="4" y="'+(h-5)+'">'+localClock(snapshot.start)+'</text><text x="'+right+'" y="'+(h-5)+'" text-anchor="end">'+localClock(snapshot.stamp)+'</text>'
+ el.innerHTML='<svg width="100%" height="100%" style="fill:#96abc4;font:11px Menlo,monospace">'+str+'</svg>'
+ if(a.length>=2)tooltip(el,4,right,a.length,i=>'<b>'+localClock(a[i][0])+'</b><br>'+methods.map((id,j)=>signalName(id)+' · '+money(a[i][j+1])).join('<br>'))
+}
+function explain(which){
+ if(which==='flow'){
+  modal('Jak číst 3D přenos','<p>Každý barevný bod putující z měny do středu znamená přijatou zprávu o trhu. Čím větší bod, tím větší dolarová hodnota obchodu v té zprávě. Velikost roste logaritmicky, aby byly vidět také drobné obchody.</p><p>Čáry a koule jsou orientační grafika. Počet zpráv za minutu měří pouze toto zařízení. Coinbase může některé obchody sdružit. Při velkém provozu omezujeme počet současně vykreslených bodů.</p><p>Prstem můžeš scénu pootočit. Klepnutím na měnu otevřeš její graf. Zastavení 3D zmrazí pouze animaci. Pokud není dostupný živý proud, aktualizují se jen ceny z náhradního zdroje, bez vymyšlených bodů.</p>')
+  return
+ }
+ const {w}=paper(method)
+ modal(which==='rule'?signalName(method):'Jak číst Orbit',
+ '<p>Tento soukromý experiment na datech Coinbase běží od 12:42:11 do 15:42:11 dne 19. prosince 2026 v pražském čase. Všechny částky jsou virtuální. Stránka nemá možnost odesílat obchodní příkazy.</p>'+
+ '<h3>'+signalName(method)+'</h3><p>'+brief[method]+'</p>'+
+ '<p>VWAP je průměrná cena vážená objemem za 4 hodiny. EMA dává větší váhu novějším cenám. Porovnáváme 9 a 21 svíček. RSI zde porovnává růsty a poklesy za 14 svíček. Jedna svíčka pokrývá pět minut.</p>'+
+ '<h3>Proč může být účet v minusu hned po nákupu</h3><p>Nakupujeme za cenu prodávajícího a při výpočtu hodnoty pozice už počítáme s prodejem za cenu kupujícího. V každém směru navíc započítáme 0,60 % poplatku a 0,05 % horší cenu. Skutečné sazby se mohou lišit. Představ si stejný nákup a okamžitý prodej. I při téměř stejné ceně ztratíš zhruba 1,3 % z částky použité na nákup.</p>'+
+ '<h3>Ochrana účtu</h3><p>Každá ze čtyř strategií začíná s 500 USD a drží nejvýše jednu pozici. Při souběhu vítězí největší objem oproti obvyklému. Na začátku vychází nákup přibližně na 27,34 USD. Pokles o 8 % k hranici stop by při plynulém prodeji včetně nákladů znamenal ztrátu asi 2,50 USD. Skok ceny nebo výpadek může způsobit větší ztrátu.</p>'+
+ '<p>Po růstu o 3 % sleduje stop dosažené maximum ze vzdálenosti 1,5 %. Po prodeji bot hodinu čeká. Hranice denní ztráty je 1 % účtu. Bez čerstvých cen nové nákupy stojí.</p>'+
+ '<h3>Co se synchronizuje</h3><p>Telefon čte živé ceny přímo z Coinbase. Po pětiminutových uzávěrkách načítá společný záznam rozhodnutí z Macu. Mezitím průběžně přeceňuje otevřené pozice. Údaj o hodnotě po prodeji už odečítá náklady. Na konci měření se výsledek zafixuje podle poslední dostupné nabídky. Grafy dál ukazují aktuální trh.</p>'+
+ '<p>Devadesátidenní test je samostatný archiv původního pravidla návratu nad VWAP. Neukazuje výsledek ostatních tří strategií. Vstupuje na začátku následující svíčky a posuvný stop mění až pro další svíčku. Historie neobsahuje skutečný spread. Tři hodiny ani historický test nezaručí zisk.</p>'+
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://docs.cdp.coinbase.com/exchange/websocket-feed/overview">Zdroj cen</a> · <a target="_blank" rel="noopener noreferrer" href="https://exchange.coinbase.com/fees">Model poplatků</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.cnb.cz/cs/dohled-financni-trh/ochrana-spotrebitele/12-veci-ktere-byste-meli-vedet-o-kryptoaktivech/index.html">Rizika podle ČNB</a></p>')
+}
+async function go(p){
+ view=page=p
+ for(const x of ['hub','market','test','compare'])$(x).hidden=x!==p
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.go===p);if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+ $('warn').hidden=true
+ window.scrollTo(0,0)
+ if(p==='test'||(p==='market'&&!bars)){
+  if(!archive){
+   $('warn').hidden=false;set('warn','Načítám historické svíčky…')
+   try{await loadArchive()}catch{if(view===p)set('warn','Historii se nepodařilo načíst. Otevři tuto záložku znovu.');return}
+   if(view!==p)return
+   $('warn').hidden=true
+  }
+  if(p==='test')backtest()
+  if(p==='market'&&!bars){$('warn').hidden=false;set('warn','Čekám na připojení. Graf zatím ukazuje archiv z 19. 12. 2026 ve 12:00.');quoteUI(now());cards(now())}
+ }
+ if(p==='compare')compareSig=''
+ paintHub()
+}
+$('pick').onchange=e=>{method=e.target.value;paintHub()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled)return
+ const d=b.dataset
+ if(d.act==='tradeGuide')return tradeGuide()
+ if(d.go)return go(d.go)
+ if(d.market||d.coin){asset=d.market||d.coin;scene.select(asset);return go('market')}
+ if(d.strat){method=d.strat;$('pick').value=method;return go('hub')}
+ if(d.range||d.mode){if(d.range)range=Number(d.range);if(d.mode)sticks=d.mode==='true';quoteUI(now());return}
+ if(d.act==='help'||d.act==='flow'||d.act==='rule')return explain(d.act)
+ if(d.act==='cancel'){$('modal').close();return}
+ if(d.period||d.budget){if(d.period)testDays=Number(d.period);if(d.budget)testStart=Number(d.budget);backtest();return}
+ if(d.page){tradePage+=Number(d.page);tradeTable();return}
+ if(d.trade){tradeDetail(Number(d.trade));return}
+ if(d.act==='exportTest')csv(result.w,'archiv-'+testDays+'d-'+model)
+})
+$('vwap').onchange=()=>quoteUI(now())
+$('costs').onchange=e=>{model=e.target.value;backtest()}
+let resizer
+window.addEventListener('resize',()=>{clearTimeout(resizer);resizer=setTimeout(()=>{if(view==='test'&&result)plotHistory();if(view==='compare')plotStudy();if(view==='market'&&(archive||bars))quoteUI(now())},110)})
+function pollRemote(){
+ if(document.hidden||!snapshot||snapshot.done)return
+ const ms=Date.now(),freshFor=ms-freshTry,sec=now()%300
+ if(freshFor>65000||freshFor>12000&&(sec>14&&sec<60&&barOf(now())>snapshot.barEnd||ms>=snapshot.end))sync()
+}
+async function boot(){
+ const fragment=location.hash.slice(1)
+ if(!/^[A-Za-z0-9_-]{43}$/.test(fragment)){
+  set('gateTitle','Osobní simulace');set('gateText','Pro přístup použij celý soukromý odkaz včetně části za znakem #.');return
+ }
+ try{
+  secret=await crypto.subtle.importKey('raw',Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+  await sync(true)
+ }catch{
+  set('gateTitle','Přenos se neotevřel');set('gateText','Ověř připojení a použij celý odkaz z chatu včetně části za znakem #.')
+  $('retry').hidden=false;$('retry').onclick=()=>location.reload();return
+ }
+ $('gate').hidden=true;$('application').hidden=false
+ buildWatch();updateRemote();scene=makeSpace($('space'))
+ feedStarted=epoch()
+ stopFeed=marketFeed(onData,(a,end)=>{bars=a;barEnd=end;report=byCoin(s=>signal(a[s]));failure='';if(view==='market')$('warn').hidden=true;paintHub()},msg=>failure=msg)
+ go('hub')
+ setInterval(()=>{if(!document.hidden){paintHub();pollRemote()}},1000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintHub();pollRemote()}})
+}
+boot()
+</script>
+</body></html>
