@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NVkvrNvF8Bc52zSJioJgDxNx75QRhEpzvfLJaz4A1uY='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yJW8odWB8wOFnQ/e+dBcOrQW2KJj7ZT0j5fRRUrrmjM='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -735,6 +735,23 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
  .capital-mode .worth{font-size:35px}
  #capAllocation{font-size:11px}
 }
+
+#reference{display:grid;grid-template-columns:1fr minmax(338px,40%);gap:20px;align-items:center;margin:15px 0 0;padding:13px 18px;font-size:13px;line-height:1.45;border:1px solid #554331;border-radius:15px;background:linear-gradient(100deg,#262322,#101f32 85%)}
+#refHead{color:#ffd69a;font-weight:650;font-size:14px}
+#refNote{color:#e2dada;display:block;margin-top:3px}
+#refMore{font-size:12px;color:#b1d6fa;text-underline-offset:3px}
+#refBoard{padding-left:18px;border-left:1px solid #3a424c}
+#refBoard .flex{gap:4px;line-height:1.25;color:#cad9ef;font-size:12px}
+#refClock{color:#92edce;font-variant-numeric:tabular-nums}
+#refBids{display:grid;grid-template-columns:1.2fr 1.05fr .9fr;gap:4px;margin:6px 0 3px;font-size:14px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#refBids small{display:block;color:#a8bedb;font-size:10px;font-weight:650;letter-spacing:.1em}
+#refBoard .smallprint{color:#adc0d6;font-size:11px}
+@media(max-width:740px){
+ #reference{grid-template-columns:1fr;gap:8px;padding:11px 14px;font-size:12px}
+ #refBoard{padding:9px 0 0;border:0;border-top:1px solid #364153}
+ #refBids{font-size:clamp(12px,3.55vw,15px)}
+ #refBoard .flex{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -755,6 +772,17 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
 </div></header>
 <main class="wrap">
 <div id="warn" role="status" hidden></div>
+<aside id="reference" aria-label="Přerušení cen" hidden>
+ <div>
+  <div class="flex split"><b id="refHead">Připojuji ceny</b><a id="refMore" href="https://status.exchange.coinbase.com/" rel="noopener noreferrer" target="_blank">Stav burzy ↗</a></div>
+  <span id="refNote"></span>
+ </div>
+ <div id="refBoard">
+  <div class="flex split"><b>Kraken · nabídky kupujících</b><span id="refClock"></span></div>
+  <div id="refBids"><div><small>BTC</small><b id="refBTC">—</b></div><div><small>ETH</small><b id="refETH">—</b></div><div><small>SOL</small><b id="refSOL">—</b></div></div>
+  <div class="smallprint">Jen pro orientaci. Ceny z Krakenu účet neovlivní.</div>
+ </div>
+</aside>
 <div id="syncAlert" class="notice" hidden></div>
 <section id="hub">
 
@@ -976,10 +1004,10 @@ function marketFeed(onQuote){
   }catch{ws=null;retryAt=epoch()+30}
  }
  async function poll(sym,t){
-  if(refreshing.has(sym)||t<restAt[sym]||t-wsAt[sym]<10)return
+  if(document.hidden||refreshing.has(sym)||t<restAt[sym]||t-wsAt[sym]<10)return
   refreshing.add(sym);restAt[sym]=t+7
   try{const data=await publicData(sym,'ticker');if(!off)accept(sym,data,false)}
-  catch{restAt[sym]=epoch()+15}
+  catch{restAt[sym]=epoch()+(awaitingVenue(latestState)?120:30)}
   finally{refreshing.delete(sym)}
  }
  function tick(){
@@ -1994,13 +2022,15 @@ function receiveCapital(r){
 async function loadCapital(){
  if(!latestState||document.hidden||capitalBusy||capital?.done||Date.now()<capStart+12000)return
  const ms=Date.now(),bar=Math.floor((ms-24500)/300000)*300
+ const resting=awaitingVenue(capital)&&!coins.some(fresh)&&ms<midnight-60000
+ if(resting&&ms-capitalPoll<95000)return
  if(capitalPoll&&ms-capitalPoll<((!capital||capital.bar<bar||ms>midnight+12000)?23000:95000))return
  capitalPoll=ms;capitalBusy=true
  try{
   let v
   try{
    v=await decryptFile(capURL+'?at='+Math.floor(ms/60000))
-   if(!v.done&&(v.bar<bar||ms>midnight+20000))v=await decryptFile(capAPI)
+   if(!resting&&!v.done&&(v.bar<bar||ms>midnight+20000))v=await decryptFile(capAPI)
   }catch{v=await decryptFile(capAPI)}
   receiveCapital(v);capitalErr=false
  }catch{
@@ -2392,6 +2422,72 @@ function renderMoney(b,names,context){
  fundPlot(b,context)
 }
 
+/* This readout has no link to either ledger or the Coinbase quote store.
+   Kraken ticker v2 shows the best bids on a different exchange. */
+const sessionBreak=1797696300000
+function awaitingVenue(s){
+ return !!s&&!s.done&&s.stamp<=sessionBreak+25000&&Date.now()>sessionBreak+365000&&s.stamp>sessionBreak-180000
+}
+const referenceStrip=(()=>{
+ const ref=Object.create(null),symbols=['BTC/USD','ETH/USD','SOL/USD']
+ let socket=null,retry=0,delay=5000,mostRecent=0,startedAt=0
+ function close(){
+  const old=socket
+  socket=null
+  if(old)old.close()
+ }
+ function connect(){
+  if(socket||Date.now()<retry)return
+  try{
+   const ws=socket=new WebSocket('wss://ws.kraken.com/v2')
+   startedAt=Date.now();mostRecent=0
+   ws.onopen=()=>{if(ws===socket)ws.send(JSON.stringify({method:'subscribe',params:{channel:'ticker',symbol:symbols,event_trigger:'bbo',snapshot:true}}))}
+   ws.onmessage=e=>{
+    if(ws!==socket)return
+    let m
+    try{m=JSON.parse(e.data)}catch{return}
+    if(m.channel!=='ticker'||!Array.isArray(m.data))return
+    const t=Date.now()
+    for(const row of m.data){
+     if(!row||!symbols.includes(row.symbol))continue
+     const ts=Date.parse(row.timestamp),{bid,ask}=row
+     if(![ts,bid,ask].every(Number.isFinite)||bid<=0||ask<bid||ts>t+2000||t-ts>30000)continue
+     const k=row.symbol.slice(0,3)
+     if(ts<=(ref[k]?.ts||0))continue
+     ref[k]={ts,bid,dir:!ref[k]||ref[k].bid===bid?'':ref[k].bid<bid?'up':'down'}
+     mostRecent=Math.max(ts,mostRecent);delay=5000
+    }
+   }
+   ws.onerror=()=>ws.close()
+   ws.onclose=()=>{if(ws===socket){socket=null;retry=Date.now()+delay;delay=Math.min(delay*2,120000)}}
+  }catch{socket=null;retry=Date.now()+60000}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)close()})
+ return function draw(state,show){
+  const el=$('reference')
+  el.hidden=!show
+  if(!show||document.hidden){if(socket)close();return}
+  const t=Date.now()
+  if(socket&&t-Math.max(startedAt,mostRecent)>60000){close();retry=t+15000}
+  connect()
+  const at=Math.max(...Object.values(state.quotes||{}).map(q=>q.ts||q.at*1000||0))
+  const known=awaitingVenue(state)
+  set('refHead',known?'Pauza na Coinbase':'Čekáme na ceny Coinbase')
+  const last=Number.isFinite(at)&&at>0?' · poslední ceny v '+localClock(at):''
+  set('refNote',known?'Údržba 19. 12.'+last+'. Obchody i ochranné prodeje čekají na obnovení trhu.':'Chybí živé ceny na telefonu. Pro účet platí stav z Macu.')
+  $('refMore').hidden=!known
+  let ready=0
+  for(const k of coins){
+   const q=ref[k],ok=q&&t-q.ts<=30000
+   const target=$('ref'+k)
+   target.textContent=ok?money(q.bid):'—'
+   target.className=ok?q.dir:'muted'
+   if(ok)ready++
+  }
+  set('refClock',ready?(ready===3?'Živě':'Částečně')+' · '+localClock(mostRecent):'Čekám na ceny')
+ }
+})()
+
 let snapshot,secret,scene,method='breakout',view='hub',freshTry=0,displaySig='',compareSig='',logSig='',pulling=false,points=[]
 let lagHint='',checkpointMode=false,latestState
 const stateAPI='https://api.github.com/repos/frantisekdron/orbit-098228499d/contents/state.bin?ref=data'
@@ -2418,7 +2514,7 @@ function statusOf(w){return w.pos?(snapshot.done?'Oceněno na konci · ':'Drží
 function stampLabel(){return snapshot.rolling?'Stav z Macu · '+longStamp(snapshot.stamp):snapshot.done?'Konec měření':('Stav k '+localClock(snapshot.stamp))}
 function fresh(k){return activePrice(k,now())}
 function marketMark(k){
- if(!snapshot.done&&!lateLong(snapshot)&&Date.now()<snapshot.end&&fresh(k))return quotes[k].bid
+ if(!snapshot.done&&!lateLong(snapshot)&&!awaitingVenue(snapshot)&&Date.now()<snapshot.end&&fresh(k))return quotes[k].bid
  return snapshot.quotes[k].bid
 }
 function paper(id){
@@ -2516,16 +2612,21 @@ function paintHub(){
  const t=Date.now()
  const late=!snapshot.rolling&&!snapshot.done&&(t-snapshot.stamp>365000||t>snapshot.end+40000)
  const stale=coins.filter(k=>!fresh(k))
+ const activeBook=bigHome()?currentCapital():snapshot
+ const known=awaitingVenue(activeBook)
+ const separated=known||(!activeBook.done&&stale.length===coins.length&&now()-feedStarted>15&&!activeBook.halted)
+ referenceStrip(activeBook,separated)
  const notes=[]
- if(bigHome()&&capLost(currentCapital()))notes.push('Chybí nové potvrzení z Macu. Hodnota je zmrazená k '+longStamp(currentCapital().stamp)+'.')
+ if(bigHome()&&capLost(currentCapital())&&!known)notes.push('Chybí nové potvrzení z Macu. Hodnota je zmrazená k '+longStamp(currentCapital().stamp)+'.')
  else if(bigHome()&&capitalErr&&!currentCapital().done)notes.push('Přenos se zpozdil. Poslední potvrzení z Macu · '+longStamp(currentCapital().stamp)+'.')
  if(!bigHome()&&snapshot.rolling&&longNotice())notes.push(longNotice())
  if(snapshot.done&&isFirst(snapshot)&&!latestState.checkpoint&&t>snapshot.end+75000)notes.push('Zobrazuji ověřené první tři hodiny. Další společný stav zatím nedorazil.')
- if(!bigHome()&&(late||lagHint))notes.push(lagHint+'Poslední společný stav je z '+localClock(snapshot.stamp)+'.')
- if(stale.length&&now()-feedStarted>15&&!(bigHome()?currentCapital().done:snapshot.done))notes.push('Zastaralé ceny '+stale.join(', ')+'. K ocenění používám poslední společný stav.')
+ if(!bigHome()&&!known&&(late||lagHint))notes.push(lagHint+'Poslední společný stav je z '+localClock(snapshot.stamp)+'.')
+ if(!separated&&stale.length&&now()-feedStarted>15&&!activeBook.done)notes.push('Zastaralé ceny '+stale.join(', ')+'. K ocenění používám poslední společný stav.')
  $('syncAlert').hidden=notes.length===0;set('syncAlert',notes.join(' '))
  if(view==='hub'){
   renderSpace();paintPortfolio()
+  if(known)html('conn','<span class="dot amber"></span>Uložený stav')
  }else if(view==='market')showMarket()
  else if(view==='goal')showGoal()
  else if(view==='compare')comparePage()
@@ -2648,6 +2749,7 @@ function pollRemote(){
  const s=latestState
  if(document.hidden||!s||s.done&&s.end===midnight)return
  const ms=Date.now(),freshFor=ms-freshTry,sec=now()%300
+ if(awaitingVenue(s)&&!coins.some(fresh)&&ms<midnight-60000&&freshFor<150000)return
  const expected=Math.min(barOf(now()-22),barOf(Math.floor((s.end-1)/1000)))
  if(s.done&&isFirst(s)){
   if(freshFor>30000&&ms<s.end+120000||freshFor>76000)sync()
