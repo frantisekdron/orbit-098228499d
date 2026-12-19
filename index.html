@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L7Ae9rhYYnHIR9+R0akom9/QkYOxYsQK0qBX/C+VqiI='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dTM3BDgaiqzBgKTWdij/tP4MkN5mCH6Keb7d+R3V1ew='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -2052,14 +2052,16 @@ async function loadCapital(){
  const ms=Date.now(),bar=Math.floor((ms-24500)/300000)*300
  const resting=awaitingVenue(capital)&&!coins.some(fresh)&&ms<midnight-60000
  if(resting&&ms-capitalPoll<95000)return
+ if(capital&&ms<nextReviewAfterBreak(capital)&&ms-capital.stamp<270000&&ms-capitalPoll<95000)return
  if(capitalPoll&&ms-capitalPoll<((!capital||capital.bar<bar||ms>midnight+12000)?23000:95000))return
  capitalPoll=ms;capitalBusy=true
  try{
   let v
-  try{
-   v=await decryptFile(capURL+'?at='+Math.floor(ms/60000))
-   if(!resting&&!v.done&&(v.bar<bar||ms>midnight+20000))v=await decryptFile(capAPI)
-  }catch{v=await decryptFile(capAPI)}
+  try{v=await decryptFile(capURL+'?at='+Math.floor(ms/30000))}
+  catch{v=await decryptFile(capAPI)}
+  if(!v.done&&(!resting&&ms-v.stamp>355000||ms>midnight+20000)){
+   try{const update=await decryptFile(capAPI);if(update.stamp>=v.stamp)v=update}catch{}
+  }
   receiveCapital(v);capitalErr=false
  }catch{
   capitalErr=true
@@ -2146,7 +2148,7 @@ function paintCapital(){
  $('investedBar').style.width=Math.min(100,Math.max(0,b.exposure*100))+'%'
  $('netPlot').setAttribute('aria-label','Hodnota portfolia od 10 000 virtuálních USD')
  set('reviewBadge',isThird(s)?s.count+' z '+s.observation.scheduled+' kontrol · přepočty rizika '+s.reviewCount:s.done?'Uzavřeno 19. 12.':!active?'Poslední stav · '+longStamp(s.stamp):t>=next?'Čekám na přepočet':'Další přepočet v '+dateCz(next/1000))
- set('trackStart',dateCz(rev.end));set('endsAt',dateCz(next/1000))
+ set('trackStart',dateCz(Math.floor(from/1000)));set('endsAt',dateCz(next/1000))
  set('elapsed',active?t<next?'Do přepočtu rizika':'Čekám na potvrzení':'Uloženo')
  set('timer',active?dur(Math.max(0,Math.ceil((next-t)/1000))):longStamp(s.stamp))
  $('track').style.width=Math.max(0,Math.min(100,((active?t:s.stamp)-from)*100/(next-from)))+'%'
@@ -2650,7 +2652,16 @@ function posExplain(id,w){
  const msg=left>0?'K vyrovnání nákladů schází růst o '+n(left*100)+' %.':'Po odhadu nákladů už je pozice v plusu.'
  return 'V '+dateCz(p.t,false,true)+' '+pretty[id]+'. '+(snapshot.done?'':msg)
 }
+const githubCalls=[]
+function useGithubApi(){
+ const ms=Date.now()
+ while(githubCalls.length&&ms-githubCalls[0]>=3600000)githubCalls.shift()
+ // The unauthenticated REST quota is shared by devices on the same connection.
+ if(githubCalls.length>=18)throw Error('Čekám na statické soubory')
+ githubCalls.push(ms)
+}
 async function decryptFile(url){
+ if(url===stateAPI||url===extraAPI||url===capAPI)useGithubApi()
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)
  try{
   const res=await fetch(url,{headers:url===stateAPI||url===extraAPI||url===capAPI?{Accept:'application/vnd.github.raw+json'}:{},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal,redirect:'error'})
@@ -2667,8 +2678,11 @@ async function sync(initial=false){
  pulling=true
  try{
   let v
-  try{v=await decryptFile(stateAPI)}
-  catch{v=await decryptFile(rootRaw+'?at='+Math.floor(Date.now()/30000))}
+  try{v=await decryptFile(rootRaw+'?at='+Math.floor(Date.now()/30000))}
+  catch{v=await decryptFile(stateAPI)}
+  if(!v.done&&(Date.now()-v.stamp>355000&&!awaitingVenue(v)||Date.now()>midnight+16000)){
+   try{const update=await decryptFile(stateAPI);if(update.stamp>=v.stamp)v=update}catch{}
+  }
   if(v.start!==1797680531267||![firstFinish,midnight].includes(v.end)||!v.sims||!v.series)throw Error()
   if(!latestState||v.stamp>latestState.stamp||v.stamp===latestState.stamp&&v.done&&!latestState.done){
    latestState=v
@@ -2859,6 +2873,7 @@ function pollRemote(){
  const s=latestState
  if(document.hidden||!s||s.done&&s.end===midnight)return
  const ms=Date.now(),freshFor=ms-freshTry,sec=now()%300
+ if(ms<nextReviewAfterBreak(s)&&freshFor<75000)return
  if(awaitingVenue(s)&&!coins.some(fresh)&&ms<midnight-60000&&freshFor<150000)return
  const expected=Math.min(barOf(now()-22),barOf(Math.floor((s.end-1)/1000)))
  if(s.done&&isFirst(s)){
