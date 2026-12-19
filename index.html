@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MsIORFEGGK9C78qMdaKbMRap/DfBHTYz4g/9aF1Nj9Y='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CAsvFPUCEKirhWA8AlKgDGnqeABlmLYPEGCZsErwLl8='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -399,6 +399,11 @@ button.tradeRow svg:last-child{justify-self:end}
 details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:550}
 #modalBox>.flex.split{position:sticky;z-index:3;top:-25px;background:#111c2ef5;margin:-5px -5px 0;padding:10px 5px}
 @media(max-width:650px){#modalBox>.flex.split{top:-18px}}
+#statusLabel{margin:7px 0 0;font-size:12px}
+#summary .kv{margin:7px 0}
+#why{padding-block:14px}
+#compare .pageTitle{column-gap:13px}
+@media(max-width:650px){#compare .pageTitle{align-items:flex-start;justify-content:center;flex-direction:column}.livehead .mono{display:none}.hud{font-size:11px}}
 
 #market .grid{grid-template-columns:1fr}#market .plot{min-height:320px} @media(max-width:600px){#market .plot{min-height:225px}}
 </style>
@@ -443,7 +448,7 @@ details{padding:15px 0 8px}summary{cursor:pointer;color:var(--sky);font-weight:5
  <article class="card focus">
   <div class="flex split wraprow"><h2>Jak si stojí bot</h2><button class="link" data-go="compare">Srovnat <i data-icon="arrow"></i></button></div>
   <label class="picker"><span class="caption">Vybraná strategie</span><select id="pick" aria-label="Vybraná strategie"></select></label>
-  <div id="summary"></div>
+  <div id="summary"></div><div id="statusLabel" class="muted"></div>
   <div id="why"></div>
   <div class="when"><div class="flex split"><span id="elapsed" class="muted"></span><strong id="timer" class="mono"></strong></div><div class="track"><span id="track"></span></div><div class="flex split caption"><span>12:42:11</span><span>15:42:11</span></div></div>
  </article>
@@ -1266,6 +1271,7 @@ function tradeGuide(){
 
 let snapshot,secret,scene,method='breakout',view='hub',freshTry=0,displaySig='',compareSig='',logSig='',pulling=false,points=[]
 let archive=null,archiveLoad=null,lagHint='',lastNetworkError=0
+const stateAPI='https://api.github.com/repos/frantisekdron/orbit-098228499d/contents/state.bin?ref=data'
 const rootRaw='https://raw.githubusercontent.com/frantisekdron/orbit-098228499d/data/state.bin'
 const seconds=ms=>Math.floor(ms/1000)
 const localClock=ms=>dateCz(seconds(ms),false,true)
@@ -1281,7 +1287,7 @@ const brief={
 const pretty={original:'cena se vrátila nad VWAP po poklesu a zesílil objem',breakout:'cena s vyšším objemem překonala hodinové maximum',trend:'rychlý průměr vystoupal nad pomalý a cena byla nad VWAP',rebound:'RSI vystoupalo z nízkých hodnot nad 30'}
 const fmtUSD=v=>n(v,Math.abs(v)>0&&Math.abs(v)<.01?3:2)+' $'
 function signalName(id){return snapshot.labels[id]}
-function statusOf(w){return w.pos?'Drží '+w.pos.sym:w.trades.length?'Bez pozice':'Bez nákupu'}
+function statusOf(w){return w.pos?(snapshot.done?'Oceněno na konci · ':'Drží ')+w.pos.sym:w.trades.length?'Bez pozice':'Bez nákupu'}
 function stampLabel(){return snapshot.done?'Konec měření':('Stav k '+localClock(snapshot.stamp))}
 function fresh(k){return activePrice(k,now())}
 function marketMark(k){
@@ -1315,7 +1321,7 @@ function posExplain(id,w){
 async function decryptFile(url){
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)
  try{
-  const res=await fetch(url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal,redirect:'error'})
+  const res=await fetch(url,{headers:url===stateAPI?{Accept:'application/vnd.github.raw+json'}:{},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal,redirect:'error'})
   if(!res.ok)throw Error('síť '+res.status)
   const data=new Uint8Array(await res.arrayBuffer())
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12))
@@ -1326,7 +1332,9 @@ async function sync(initial=false){
  if(pulling||snapshot?.done)return
  pulling=true
  try{
-  const v=await decryptFile(rootRaw+'?at='+Math.floor(Date.now()/30000))
+  let v
+  try{v=await decryptFile(stateAPI)}
+  catch{v=await decryptFile(rootRaw+'?at='+Math.floor(Date.now()/30000))}
   if(v.start!==1797680531267||v.end!==1797691331267||!v.sims||!v.series)throw Error()
   if(!snapshot||v.stamp>snapshot.stamp){
    snapshot=v
@@ -1379,7 +1387,7 @@ function renderSpace(){
 function paintHub(){
  if(!snapshot||!scene)return
  const t=Date.now()
- const late=(!snapshot.done&&(t-snapshot.stamp>400000||t>snapshot.end+65000))
+ const late=(!snapshot.done&&(t-snapshot.stamp>365000||t>snapshot.end+40000))
  const stale=coins.filter(k=>!fresh(k))
  const notes=[]
  if(late||lagHint)notes.push(lagHint+'Poslední společný stav je z '+localClock(snapshot.stamp)+'.')
@@ -1389,6 +1397,8 @@ function paintHub(){
   renderSpace()
   const {w,value,net,fee,slippage}=paper(method),p=w.pos
   set('heroTitle',snapshot.done?'Výsledek za 3 hodiny':'Živý přenos')
+  set('statusLabel',snapshot.done?'Výsledek · '+localClock(snapshot.end):'Rozhodnutí k '+dateCz(snapshot.barEnd)+' · '+snapshot.requested.length+'/36')
+  $('statusLabel').className=late?'amber':'muted'
   set('clockCaption','Coinbase · 19. 12. 2026 · 3 hodiny')
   html('summary','<div class="muted">'+(snapshot.done?'Konečná hodnota po nákladech':'Kolik by zůstalo po prodeji')+'</div><div class="price">'+money(value)+'</div><div class="flex line2"><span class="badge '+color(net)+'">'+signed(net,fmtUSD)+'</span><span class="'+color(net)+'">'+pct(net/w.start)+'</span><span class="caption end">Start 500 $</span></div>'+
    (p?kv('Vloženo vč. poplatku',money(p.budget))+kv('Nákupní cena',money(p.entry))+kv('Cena pro nulový výsledek',money(p.budget/(p.qty*(1-w.slip)*(1-w.fee)))):kv('Volné prostředky',money(w.cash)))+
@@ -1432,7 +1442,7 @@ function comparePage(){
    return eventLine(b.end,explain,'Ověřeno v '+localClock(b.at))
   }).join('')||'<p>Čekám na první uzavřenou svíčku.</p>')
  }
- set('compareTop',lead.net>0?'Nejvýše je '+signalName(lead.id)+' s výsledkem '+signed(lead.net)+'.':'Žádná ze čtyř strategií zatím nepřekonala hotovost.' )
+ set('compareTop',lead.net>0?'Nejvýše je '+signalName(lead.id)+' s výsledkem '+signed(lead.net)+'.':snapshot.done?'Žádná ze čtyř strategií nepřekonala hotovost.':'Žádná ze čtyř strategií zatím nepřekonala hotovost.' )
  html('benchmarks','<div class="metricgrid">'+coins.map(k=>item('Držení '+k,signed(passive(k)),color(passive(k)))).join('')+item('Všechny tři stejně',signed(subtotal),color(subtotal))+'</div><p class="caption sub">Pro porovnání je u každé varianty v kryptu jen '+money(snapshot.passive.BTC.budget)+' z 500 $. Zbytek je v USD. Graf se obnoví se společným záznamem po 5 minutách. Překrývající se křivky mají shodnou hodnotu.</p>')
  html('strategyRows','<div class="strategygrid">'+methods.map(id=>{
   const {w,value,net,fee,slippage}=paper(id),p=w.pos
@@ -1513,7 +1523,8 @@ window.addEventListener('resize',()=>{clearTimeout(resizer);resizer=setTimeout((
 function pollRemote(){
  if(document.hidden||!snapshot||snapshot.done)return
  const ms=Date.now(),freshFor=ms-freshTry,sec=now()%300
- if(freshFor>65000||freshFor>12000&&(sec>14&&sec<60&&barOf(now())>snapshot.barEnd||ms>=snapshot.end))sync()
+ const expected=Math.min(barOf(now()-22),barOf(Math.floor(snapshot.end/1000)))
+ if(freshFor>75000&&(expected>snapshot.barEnd||ms>snapshot.end+23000)||freshFor>12000&&(expected>snapshot.barEnd&&sec>=22&&sec<37||ms>snapshot.end+12000&&ms<snapshot.end+25000))sync()
 }
 async function boot(){
  const fragment=location.hash.slice(1)
