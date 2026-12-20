@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CnoNVOaE1gQGn8rJKNidY4zDazjhzuqWMlFKh1oip+0='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nCX2FltQ2rNzGrrSSJ+APtZh1ziGcEB2NjS6cojP7Do='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -2175,7 +2175,7 @@ function portfolioLarge(){
 function capChart(){
  const s=currentCapital()
  const frozen=capLost(s)||s.done
- return {series:s.series,start:s.series[0][0],stamp:s.stamp,done:frozen,end:frozen?s.asOf??s.stamp:Date.now()+1000,base:s.base,rolling:false}
+ return {series:s.series,start:s.series[0][0],origin:s.start,stamp:s.stamp,done:frozen,end:frozen?s.asOf??s.stamp:Date.now()+1000,base:s.base,rolling:false}
 }
 // Read-only explanation of the journal's budget at the last confirmed observation.
 function availableRisk(s){
@@ -2351,16 +2351,22 @@ function fundPlot(b,context){
  const base=context.base||500
  const el=$('netPlot'),w=el.clientWidth,h=el.clientHeight
  if(!w||!h)return
- const token=[w,h,context.stamp,b.value,context.done,context.done?context.end:0,sessionGap()?.to].join('/')
+ const token=[w,h,base,context.start,context.stamp,b.value,context.done,context.done?context.end:0,sessionGap()?.to].join('/')
  if(token===netSignature)return
  netSignature=token
- const series=quotedOnly(context.series).map(v=>[v[0],portfolioAmount(v)])
- const start=context.start
- if(series.length===0||series[0][0]>start+1500)series.unshift([start,base])
+ const firstAllowed=context.origin!=null?Math.max(context.start,context.stamp-86400000):context.start
+ const series=quotedOnly(context.series).filter(v=>v[0]>=firstAllowed).map(v=>[v[0],portfolioAmount(v)])
+ if(!series.length){el.textContent='Pro zvolené období chybějí ceny.';return}
+ // After the first day the first sample may be inside the maintenance break.
+ // Anchor the plot on the first observation with a quote, never a new deposit.
+ const origin=context.origin??context.start
+ const windowed=series[0][0]>origin+1500
+ const start=windowed?series[0][0]:context.start
+ const reference=windowed?series[0][1]:base
  const end=context.done?context.end:lateLong(context)||awaitingVenue(context)?context.stamp:Math.max(context.stamp,Math.min(context.end,Date.now()))
  if(end>series.at(-1)[0]&&(!context.done||end-series.at(-1)[0]<30000))series.push([end,b.value])
  const left=2,right=w-15
- const vals=series.map(x=>x[1]),min=Math.min(base-.02,...vals),max=Math.max(base+.02,...vals)
+ const vals=series.map(x=>x[1]),min=Math.min(reference-.02,b.value,...vals),max=Math.max(reference+.02,b.value,...vals)
  const hi=max+.14*(max-min),lo=min-.18*(max-min)
  const bottom=h-29
  const X=i=>left+(right-left)*(series[i][0]-start)/(end-start||1)
@@ -2369,10 +2375,10 @@ function fundPlot(b,context){
  const c=b.net<-.00001?'#ff8b9b':b.net>.00001?'#55edbf':'#7acaff'
  const draw=drawSegments(series,vals.map(Y),X,bottom)
  const id='fillBalance'
- const nY=Y(base)
+ const nY=Y(reference)
  let body='<defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+c+'" stop-opacity=".21"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs>'
  for(const i of [1,2,3])body+='<path d="M'+(w*i/4)+' 16V'+bottom+'" stroke="#436082" opacity=".21" stroke-dasharray="2 5"/>'
- body+='<path d="M1 '+nY+'H'+right+'" stroke="#8ba9ca" stroke-dasharray="4 5" opacity=".7"/><text x="2" y="'+Math.max(11,nY-9)+'">Start '+n(base,0)+' $</text>'
+ body+='<path d="M1 '+nY+'H'+right+'" stroke="#8ba9ca" stroke-dasharray="4 5" opacity=".7"/>'
  const tipX=X(series.length-1)
  if(end-series.at(-1)[0]>30000){
   body+='<rect x="'+tipX+'" y="16" width="'+(right-tipX)+'" height="'+(bottom-16)+'" fill="#ffc16e" opacity=".07"/>'
@@ -2391,8 +2397,10 @@ function fundPlot(b,context){
   const t=start+(end-start)*i/2
   body+='<text x="'+(i===0?2:i===1?w/2:w-3)+'" y="'+(h-5)+'" text-anchor="'+(i===0?'start':i===1?'middle':'end')+'">'+(i===2&&!context.done&&!lateLong(context)&&!awaitingVenue(context)?'Teď':dateCz(Math.floor(t/1000)))+'</text>'
  }
+ const refLabel=windowed?'Začátek grafu '+money(reference):'Start '+n(base,0)+' $'
+ body+='<text x="2" y="11" stroke="#132037" stroke-width="3" paint-order="stroke">'+refLabel+'</text>'
  el.innerHTML='<svg width="100%" height="100%" viewBox="0 0 '+w+' '+h+'" style="fill:#9eb3ce;font:11px Menlo,monospace">'+body+'</svg>'
- timeTips(el,series.map(r=>r[0]),X,i=>'<b>'+localClock(series[i][0])+'</b><br>'+money(series[i][1])+' · '+signed(series[i][1]-base,fmtUSD))
+ timeTips(el,series.map(r=>r[0]),X,i=>'<b>'+longStamp(series[i][0])+'</b><br>'+money(series[i][1])+' · '+signed(series[i][1]-base,fmtUSD)+' od startu')
 }
 function switchStream(next){
  mode3=next
