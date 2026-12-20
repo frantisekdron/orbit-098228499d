@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wHr5PRKf+XHWozf29b+x6VPAmiuW8SriSIefYFafRb4='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CnoNVOaE1gQGn8rJKNidY4zDazjhzuqWMlFKh1oip+0='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Orbit · živá simulace</title>
 <style>:root{--bg:#0a101d;--card:#111b2b;--stroke:#233249;--text:#eaf1fa;--muted:#9aadc6;--up:#48e0b6;--down:#ff8296;--sky:#79d3ff;--violet:#ac94ff;--warn:#ffd28a;--display:'Avenir Next','Segoe UI',sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--g:17px}
 *{box-sizing:border-box}
@@ -2081,6 +2081,10 @@ const capExit={day:'Denní limit',stop:'Ochranný prodej',trail:'Posuvná ochran
 const capReason=reason=>Array.isArray(reason)?reason.map(k=>capRules[k]).join(' + '):capExit[reason]
 // Small, risk-limited positions must remain distinguishable from an empty account.
 const capPercent=(share,minimum=2)=>n(100*share,share>0&&share<.001?3:share>0&&share<.01?2:minimum)
+function capDollars(x){
+ const value=Math.abs(x)<1e-8?0:x
+ return n(value,value&&Math.abs(value)<.0001?8:value&&Math.abs(value)<.01?4:2)+' $'
+}
 function clearCapitalView(){
  if(replaying)endShow()
  netSignature=logSig=capViewSig=''
@@ -2246,9 +2250,9 @@ function capPositions(){
  '<p class="boxnote">'+capReason(a.reason)+'</p>'+
  kv('Nákup',longStamp(a.since))+kv('Doba držení',holdingAge((stamp-a.since)/1000))+
  kv('Množství',n(a.qty,7)+' '+a.k)+kv('Včetně nákladů na prodej',money(a.v))+
- kv('Čistá změna',signed(a.net),color(a.net))+kv('Nákup po skluzu',money(a.fill))+
+ kv('Čistá změna',signed(a.net,capDollars),color(a.net))+kv('Nákup po skluzu',money(a.fill))+
  kv('Nabídka kupujícího',money(a.bid))+kv('Cena pro návrat na nulu',money(a.breakEven))+
- kv('Ochranná cena',money(a.stop))+kv('Výsledek na hranici',signed(a.lossAtStop),color(a.lossAtStop))+
+ kv('Původní plán ztráty',capDollars(a.planned))+kv('Ochranná cena',money(a.stop))+kv('Výsledek na hranici',signed(a.lossAtStop,capDollars),color(a.lossAtStop))+
  kv('Posuvná ochrana',a.top>=a.ref*1.03?'Zapnuta':'Od '+money(a.ref*1.03))+
  kv('Časový limit',longStamp(a.since+86400000))+'</div>').join('')
 }
@@ -2259,15 +2263,15 @@ function capOverview(){
  kv('Započtené poplatky a skluz',signed(-b.paid||0))+kv('Odhad prodeje · náklady',signed(-b.estimate||0))+
  '<div class="rule"></div>'+kv('Čistá změna',signed(b.net),color(b.net))+kv('Hodnota účtu',money(b.value))+
  kv('Průměr na hodinu',dur>=.25?signed(b.net/dur):'Po 15 minutách')+
- (s.day>Math.floor(s.start/86400000)?kv('Od půlnoci UTC',signed(b.value-s.dayOpen),color(b.value-s.dayOpen)):'')+
+ (s.day>Math.floor(s.start/86400000)?kv('Od půlnoci UTC',signed(b.value-s.dayOpen,capDollars),color(b.value-s.dayOpen)):'')+
  kv('Denní hranice ztráty',money(s.dayOpen*.01))+
- kv('Zbývá na riziko dalších nákupů',money(availableRisk(s)))+
+ kv('Zbývá na riziko dalších nákupů',capDollars(availableRisk(s)))+
  '<p class="boxnote">Rezerva počítá i s prodejem držených pozic na ochranné ceně. Vychází z posledního přepočtu na Macu. Nový den začíná o půlnoci UTC, v Praze v zimě v 01:00.</p>'+
  (isThird(s)?kv('Kontroly po pěti minutách',s.count+' z '+s.observation.scheduled)+kv('Poslední použité ceny',localClock(s.observation.lastQuote)):'')+
  '<p class="boxnote">Čistý výsledek od 16.00 dělíme dobou včetně čekání. Náklady na prodej odečítáme i před jeho uskutečněním. Výsledek se může dál měnit.</p>'+
  kv('Hotovost',money(b.cash))+kv('Zaplaceno za držené pozice',money(s.summary.paid))+
  kv('Podíl při nákupu z 10 000 $',capPercent(s.summary.exposureCost)+' %')+
- kv('Nyní v kryptu',capPercent(b.exposure)+' %')+kv('Uzavřené obchody',signed(b.realized))+kv('Otevřené pozice',signed(b.unrealized))+
+ kv('Nyní v kryptu',capPercent(b.exposure)+' %')+kv('Uzavřené obchody',signed(b.realized,capDollars))+kv('Otevřené pozice',signed(b.unrealized,capDollars))+
  '<p>Jestliže se ceny všech pozic změní stejným směrem o 1 %, změní se hodnota účtu přibližně o '+money(b.invested/100)+'. Počítáme se stejným množstvím, bez spuštění prodeje.</p>'
 }
 function capPolicy(){
